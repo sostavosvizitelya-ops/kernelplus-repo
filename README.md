@@ -35,7 +35,7 @@ deps=musl,ncurses-libs
 `INDEX` — блоки, разделённые строкой `---`, с полями `name`, `version`,
 `desc`, `deps`, `url` (прямая ссылка на `.kpkg`), `sha256`.
 
-## Хранение пакетов (схема Prism Launcher)
+## Хранение пакетов
 
 - `INDEX` и рецепты — в ветке `main` этого репозитория;
 - бинарные `.kpkg` — в GitHub Releases с тегом `packages`.
