@@ -1,0 +1,1087 @@
+name=adwaita-fonts
+version=51.0-r0
+desc=The typefaces for GNOME
+deps=adwaita-fonts-sans,adwaita-fonts-mono
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/adwaita-fonts-51.0-r0.kpkg
+sha256=f2a6afce383149b7f40ae99b941e25c6d0d8895e2f4178f3a87cc751cbb8a51e
+---
+name=adwaita-fonts-mono
+version=51.0-r0
+desc=The typefaces for GNOME (Mono)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/adwaita-fonts-mono-51.0-r0.kpkg
+sha256=b0849736caeb0d4ed22ab3c508fb4bad345aaf6c1797c020f6060465f34e97f2
+---
+name=adwaita-fonts-sans
+version=51.0-r0
+desc=The typefaces for GNOME (Sans)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/adwaita-fonts-sans-51.0-r0.kpkg
+sha256=fcea87b6afe00d5e535cfb1cc24a9d2bc1f3aa6214a155590d0444a366b9b4e0
+---
+name=at-spi2-core-libs
+version=2.62.2-r0
+desc=Protocol definitions and daemon for D-Bus at-spi (libraries)
+deps=libx11,libxi,musl,dbus-libs,glib,libintl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/at-spi2-core-libs-2.62.2-r0.kpkg
+sha256=d9f67634976a570d13f4aa747d9dae39aaecabe271006af85199721dfc5df4f6
+---
+name=avahi-libs
+version=0.9_rc5-r1
+desc=Libraries for avahi run-time use
+deps=musl,dbus-libs,libintl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/avahi-libs-0.9_rc5-r1.kpkg
+sha256=c83b7ca17793c92b03e2d1ac46b73bdcbeaca568e395ba032cacf165ac93a6da
+---
+name=bash
+version=5.3
+desc=GNU Bourne-Again Shell (статическая musl-сборка)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/bash-5.3.kpkg
+sha256=1d3370677e30b26247917306e7b1066560cbcdfa6e9e2f3b3fa2987f47d39930
+---
+name=bash-binsh
+version=5.3.9-r2
+desc=bash as /bin/sh
+deps=busybox,bash
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/bash-binsh-5.3.9-r2.kpkg
+sha256=2bad78d20fdae752fbd4dd9cf7604f21c7fe0ea765aa5cafebd5e0e9b124da99
+---
+name=brotli-libs
+version=1.2.1-r0
+desc=Generic lossless compressor (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/brotli-libs-1.2.1-r0.kpkg
+sha256=e06dfce4f6d89e629b68a06d32d7450db440abeb83f82c89ea39aa214522522c
+---
+name=bubblewrap
+version=0.13.1-r1
+desc=Unprivileged sandboxing tool
+deps=musl,libcap2
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/bubblewrap-0.13.1-r1.kpkg
+sha256=62f1da4b135e4ec3ef23400f7f997bf17d2abc05f427bb4b903f3ce199e7bc32
+---
+name=busybox
+version=1.38.0-r9
+desc=Size optimized toolbox of many common UNIX utilities
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/busybox-1.38.0-r9.kpkg
+sha256=227ae39ca72fd38dd3d89c5720f6aa02b55b94749c0a803e433c4b12a7ba047c
+---
+name=cairo
+version=1.18.4-r1
+desc=A vector graphics library
+deps=libx11,libxext,libxrender,musl,fontconfig,freetype,pixman,libpng,libxcb,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/cairo-1.18.4-r1.kpkg
+sha256=7090818e0e2b589bcb05a44ca2c80cad09ec2112031622575f82fd8335fd7988
+---
+name=cairo-gobject
+version=1.18.4-r1
+desc=A vector graphics library (gobject bindings)
+deps=cairo,glib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/cairo-gobject-1.18.4-r1.kpkg
+sha256=a39ce51adfd050ed8900086e9f79220989263fe9315c6118e420d06d63cf0712
+---
+name=cups-libs
+version=2.4.20-r1
+desc=CUPS libraries
+deps=avahi-libs,musl,gnutls,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/cups-libs-2.4.20-r1.kpkg
+sha256=1031d98dea7f9310044b690fb5c31e3aaacf71c352a3fcc5a6f52948e8cf3395
+---
+name=dbus-libs
+version=1.16.4-r1
+desc=D-BUS access libraries
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/dbus-libs-1.16.4-r1.kpkg
+sha256=c60fe332855fea765cb336d9efe354dedb0e58f44f8cc066aef2695a1ef71a75
+---
+name=e2fsprogs-libs
+version=1.47.4-r0
+desc=Standard Ext2/3/4 filesystem utilities (libraries)
+deps=musl,libcom_err
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/e2fsprogs-libs-1.47.4-r0.kpkg
+sha256=a48f69a1cf44b9d764655241dbbf32a5f33f4862fff4779a4f71592319c55633
+---
+name=encodings
+version=1.1.0-r0
+desc=X.org font encoding files
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/encodings-1.1.0-r0.kpkg
+sha256=7391bdf486c36497cb78e67bc10e97c0adae3a6ac59a99b60f2b4fbbd58c44fc
+---
+name=eudev-libs
+version=3.2.15-r0
+desc=Dynamic library to access udev device information
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/eudev-libs-3.2.15-r0.kpkg
+sha256=d20d870c444ec0a58f6e096c2e8b50a60ac3ea58ef44b64bd784cb5fadc946d9
+---
+name=font-alias
+version=1.0.6-r0
+desc=X.org font alias files
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/font-alias-1.0.6-r0.kpkg
+sha256=7aebc1af6cae9e9c2208087d0754fd41e8b5e3958d6ee2de74b6a89adb1ca141
+---
+name=font-cursor-misc
+version=1.0.4-r1
+desc=X.org misc font
+deps=encodings,font-alias,mkfontscale,fontconfig,util-macros
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/font-cursor-misc-1.0.4-r1.kpkg
+sha256=c09978b9a774727cf6d65003586abb3920ae0f212cd6fa5b09810d79a6addef4
+---
+name=font-dejavu
+version=2.37-r6
+desc=Font family based on the Bitstream Vera Fonts with a wider range of characters
+deps=fontconfig,encodings,mkfontscale
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/font-dejavu-2.37-r6.kpkg
+sha256=589a4a9a6e6ca62e022cbcc7c1c592f57a7718f95372c4fb8282fa3baedcbe5c
+---
+name=font-misc-misc
+version=1.1.3-r1
+desc=X.org misc font
+deps=encodings,font-alias,mkfontscale,fontconfig,util-macros
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/font-misc-misc-1.1.3-r1.kpkg
+sha256=c240712df6a38b47f2cae4fa737292045056929737041960f1b2d1b7e5be0f97
+---
+name=fontconfig
+version=2.18.4-r0
+desc=Library for configuring and customizing font access
+deps=bash-binsh,musl,libexpat,freetype
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/fontconfig-2.18.4-r0.kpkg
+sha256=75183aae37b0fb6955fa16da2b6a04d5d9faf3367bc71d3857d35a24caca1741
+---
+name=freetype
+version=2.14.3-r0
+desc=TrueType font rendering library
+deps=brotli-libs,libbz2,musl,libpng,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/freetype-2.14.3-r0.kpkg
+sha256=9b0cd397331215c26fccfeec87e1b85e6d5c6c8e3107d2140f14f669ea082b16
+---
+name=fribidi
+version=1.0.18-r1
+desc=Free Implementation of the Unicode Bidirectional Algorithm
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/fribidi-1.0.18-r1.kpkg
+sha256=a9cdd57cee25813b7cac79f315c75626cec01134a67c9fc6dcad5aad2c9af3af
+---
+name=gdk-pixbuf
+version=2.44.8-r0
+desc=GTK+ image loading library
+deps=shared-mime-info,bash-binsh,musl,glib,libglycin,libintl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gdk-pixbuf-2.44.8-r0.kpkg
+sha256=4ca22314d4b4c5bdce1a8cf0d43e7332ea6d332acec4a56bd4fe830ecf228e70
+---
+name=glib
+version=2.90.2-r0
+desc=Low-level core library that forms the basis for projects such as GTK and GNOME
+deps=bash-binsh,musl,libffi,libintl,libmount,pcre2,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/glib-2.90.2-r0.kpkg
+sha256=beb1a104431835c812e36a5515ea481478c901f19c53f8fd2f7e5b72a2d98acf
+---
+name=gmp
+version=6.3.0-r4
+desc=free library for arbitrary precision arithmetic
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gmp-6.3.0-r4.kpkg
+sha256=7f6c91ef5d788383279b3a15222a04c145ea7bbad73e9afec8b0cecc1ea88124
+---
+name=gnutls
+version=3.8.14-r0
+desc=TLS protocol implementation
+deps=brotli-libs,musl,gmp,nettle,libidn2,p11-kit,libtasn1,libunistring,zlib,zstd-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gnutls-3.8.14-r0.kpkg
+sha256=546039bf97f71f75764d016df8058fa7994e2cdb078a1a293138b9e9320569e1
+---
+name=gobject-introspection
+version=1.86.0-r2
+desc=Introspection system for GObject-based libraries
+deps=musl,libffi,glib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gobject-introspection-1.86.0-r2.kpkg
+sha256=ffa3f068ef5531473ccdf8dbd5fd79c90d4f40fa2da4dd9866c754c7d5b19db2
+---
+name=gpm-libs
+version=1.20.7-r6
+desc=A mouse server for the console (libraries)
+deps=musl,libncursesw
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gpm-libs-1.20.7-r6.kpkg
+sha256=765b1abe50e4aba324835bd552aa9302c8ca686c5e21f724375edbcc97e5b8af
+---
+name=graphite2
+version=1.3.15-r0
+desc=reimplementation of the SIL Graphite text processing engine
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/graphite2-1.3.15-r0.kpkg
+sha256=e9248d9a0c5e6474f31f89f3b3860bc31183252da7aab84fe7bd279a5fb39e4f
+---
+name=gtk+3.0
+version=3.24.52-r0
+desc=The GTK+ Toolkit (v3)
+deps=gobject-introspection,shared-mime-info,bash-binsh,libx11,libxcomposite,libxcursor,libxdamage,libxext,libxfixes,libxi,libxinerama,libxrandr,libatk-1.0,libatk-bridge-2.0,musl,cairo-gobject,cairo,cups-libs,libepoxy,fontconfig,fribidi,gdk-pixbuf,glib,harfbuzz,libintl,pango,wayland-libs-client,wayland-libs-cursor,wayland-libs-egl,libxkbcommon
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gtk+3.0-3.24.52-r0.kpkg
+sha256=875d7083568c72321c4b08f4269de3c8862d28bac71faf42250813151b8a74d8
+---
+name=gtk-layer-shell
+version=0.10.1-r1
+desc=Create panels and other desktop components in Wayland using the Layer Shell protocol
+deps=musl,gtk+3.0,glib,wayland-libs-client
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/gtk-layer-shell-0.10.1-r1.kpkg
+sha256=81866d6fac1febe4e10fed45cc92334b3894a1c719334a23f4a6893eccbf2612
+---
+name=harfbuzz
+version=15.1.0-r0
+desc=Text shaping library
+deps=musl,freetype,glib,graphite2,libpng,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/harfbuzz-15.1.0-r0.kpkg
+sha256=b6014b9ab739cd27d2660b5533b75fd4aa5476d54c3022bbd97de8a429ab8222
+---
+name=hicolor-icon-theme
+version=0.18-r0
+desc=Freedesktop.org Hicolor icon theme
+deps=pkgconf
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/hicolor-icon-theme-0.18-r0.kpkg
+sha256=4ffa139531e1dd7e0197087f40abfc696c9920989f7ea9ecba6d0cd86d588270
+---
+name=hwdata-pci
+version=0.413-r0
+desc=Hardware identification and configuration data (pci data)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/hwdata-pci-0.413-r0.kpkg
+sha256=47fa91f68879838e7eb1fda42fff3b43cc2ac463cde03a6dfd7383fcd1ee6343
+---
+name=icu-data-en
+version=78.3-r0
+desc=Stripped down ICU data with only en_US/GB locale and no legacy charset converters
+deps=bash-binsh
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/icu-data-en-78.3-r0.kpkg
+sha256=9446d9e8590365aec5f0ed6ae2e03c57e908eace9607c05bce11d43faf07f23c
+---
+name=icu-libs
+version=78.3-r0
+desc=International Components for Unicode library (libraries)
+deps=icu-data-en,musl,libgcc,libstdc++
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/icu-libs-78.3-r0.kpkg
+sha256=ab04b0175fb73694a04e20ef815053e8e20e77524c4ac2a6ac623972d6bf5694
+---
+name=libatk-1.0
+version=2.62.2-r0
+desc=ATK library accessibility interfaces (1.0)
+deps=musl,glib,libintl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libatk-1.0-2.62.2-r0.kpkg
+sha256=ef468255a8b760e5fb9817b25d1ad342ca9c4b2437fc2009655e4e0bf9f92f92
+---
+name=libatk-bridge-2.0
+version=2.62.2-r0
+desc=GTK+2.0 module that bridges ATK to D-Bus at-spi
+deps=libatk-1.0,at-spi2-core-libs,musl,dbus-libs,glib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libatk-bridge-2.0-2.62.2-r0.kpkg
+sha256=bc8805e8abb729044a908b5249b6721c8d9260788f0dfb2337f67f61da0b6eb9
+---
+name=libblkid
+version=2.42.4-r3
+desc=Block device identification library from util-linux
+deps=musl,libeconf
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libblkid-2.42.4-r3.kpkg
+sha256=f1a162c7d3a9f04cc6299ecbb8c40d9097d50569211bbf3d3eeb9acd243c4619
+---
+name=libbsd
+version=0.12.2-r0
+desc=commonly-used BSD functions not implemented by all libcs
+deps=musl,libmd
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libbsd-0.12.2-r0.kpkg
+sha256=222cf07121d3f7a8c8f0ab887b82ae0415b3ef7a8d2173b48ef0bd7a46526769
+---
+name=libbz2
+version=1.0.8-r6
+desc=Shared library for bz2
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libbz2-1.0.8-r6.kpkg
+sha256=be1c238d691eca5bbe23317a590bb862d8fb93fd0d9d8f3a6834e1b33a227efd
+---
+name=libcap2
+version=2.78-r1
+desc=POSIX 1003.1e capabilities (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libcap2-2.78-r1.kpkg
+sha256=d1a42997615cc27f98b2c14bee80246e9b53f475c709072a89b2dadec6990d76
+---
+name=libcom_err
+version=1.47.4-r0
+desc=Common error description library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libcom_err-1.47.4-r0.kpkg
+sha256=c3e6e509defab45c2c699fbc898bce80173bff4293d8c29fcb5679c59f22be2f
+---
+name=libcrypto3
+version=3.5.10-r0
+desc=Crypto library from openssl
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libcrypto3-3.5.10-r0.kpkg
+sha256=e04f29122c814b08fa351cb14672da63f606888104b5434a0fca600a5d47de59
+---
+name=libdrm
+version=2.4.134-r0
+desc=Userspace interface to kernel DRM services
+deps=musl,libpciaccess
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libdrm-2.4.134-r0.kpkg
+sha256=9dd3483617c6dbb11a41d2895c52828adab9870ffa1baa668f2af040b6de205a
+---
+name=libeconf
+version=0.8.8-r0
+desc=Enhanced Config File Parser
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libeconf-0.8.8-r0.kpkg
+sha256=af28c3feefff7e57fb89b552bc1972466d8ab187c8c2c0a1c0aa9be058b32f11
+---
+name=libelf
+version=0.195-r0
+desc=Library to read, modify and create ELF files
+deps=musl,zlib,zstd-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libelf-0.195-r0.kpkg
+sha256=9daeb5822d243499fe06ce061292f2882ee24b57e89231dbf580aa09da30fe3d
+---
+name=libepoxy
+version=1.5.10-r1
+desc=Direct Rendering Manager runtime library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libepoxy-1.5.10-r1.kpkg
+sha256=b93d158287a4f917bdd6ca1a83a156262115d2a08b547f9bfd353098d345bf78
+---
+name=libexpat
+version=2.11.0-r0
+desc=XML Parser library written in C (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libexpat-2.11.0-r0.kpkg
+sha256=b574807de43ee9c2ea42ffad7764aad735c76a800b75b248bc0338ec2d1b4355
+---
+name=libffi
+version=3.8.2-r1
+desc=portable, high level programming interface to various calling conventions.
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libffi-3.8.2-r1.kpkg
+sha256=e4f1fe7d588f6ed222b2732551fceebcc990b7482909ce2bba2ddf75747d627d
+---
+name=libfontenc
+version=1.1.10-r0
+desc=X11 font encoding library
+deps=musl,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libfontenc-1.1.10-r0.kpkg
+sha256=29f142d83dfc319662f341a48c9f2d3bf91e601bd74f5585340d9faa02c73489
+---
+name=libgcc
+version=15.2.0-r9
+desc=GNU C compiler runtime libraries
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libgcc-15.2.0-r9.kpkg
+sha256=87cd4d9a97f11fdf1dfc1db73c06d500587d7e361504094bf78e11985b2fa442
+---
+name=libglycin
+version=2.2.6-r0
+desc=Sandboxed and extendable image decoding
+deps=bubblewrap,bash-binsh,musl,fontconfig,libgcc,glib,libseccomp
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libglycin-2.2.6-r0.kpkg
+sha256=43331f5a7d8c02b973eeb5124662d2a8fc56c10829188b61f0726cf07b36a8a8
+---
+name=libgtop
+version=2.41.3-r1
+desc=GNOME top library
+deps=libxau,musl,glib,libintl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libgtop-2.41.3-r1.kpkg
+sha256=bb60624ad1e287c270e0ce2bca8873a04e5e745a55cb108be731275bf7834064
+---
+name=libice
+version=1.1.2-r0
+desc=X11 Inter-Client Exchange library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libice-1.1.2-r0.kpkg
+sha256=12afe3fb3c1d861a9fdcd90cdf77220f8cddf08c6109c26ebb2fd6cd154b4bbe
+---
+name=libidn2
+version=2.3.8-r0
+desc=Encode/Decode library for internationalized domain names
+deps=musl,libunistring
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libidn2-2.3.8-r0.kpkg
+sha256=c68cc6d4275c236e4cf445fba0b77c89da44f1d469d0b98459157c271920e774
+---
+name=libintl
+version=1.0-r0
+desc=GNU gettext runtime library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libintl-1.0-r0.kpkg
+sha256=7ffb4f8a65ef80e2aaa7fc9618935cf8a335fdceeeae15b207af353fa0be4624
+---
+name=libluv
+version=1.53.0.1-r0
+desc=Bare libuv bindings for Lua (shared library)
+deps=musl,libuv
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libluv-1.53.0.1-r0.kpkg
+sha256=b5029cbdfbbafd62549253391f98ad2f53a24d5facb8fdbe15682a3e571451c7
+---
+name=libmd
+version=1.3.0-r0
+desc=Message Digest functions from BSD systems
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libmd-1.3.0-r0.kpkg
+sha256=3b885db3601873b63d3630fbbc1c8f724d4117cc8e47e838aad545ecec2bb2fe
+---
+name=libmount
+version=2.42.4-r3
+desc=Block device identification library from util-linux
+deps=libblkid,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libmount-2.42.4-r3.kpkg
+sha256=1a3a5ba2f5ca38ceb7753730345a8abaff0f49c82c731ec2782f2a38b434d164
+---
+name=libncursesw
+version=6.6_p20261114-r0
+desc=Console display library (libncursesw)
+deps=ncurses-terminfo-base,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libncursesw-6.6_p20261114-r0.kpkg
+sha256=8f9680b29654df9ead64b7b259d18e554a8ee913c959992190e80499a30e9a34
+---
+name=libpciaccess
+version=0.19-r0
+desc=X11 PCI access library
+deps=hwdata-pci,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libpciaccess-0.19-r0.kpkg
+sha256=be719385ec6542d3387e2917396585c243b1468cafa4b7e5352c3f4b5920ba2b
+---
+name=libpng
+version=1.6.59-r0
+desc=Portable Network Graphics library
+deps=musl,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libpng-1.6.59-r0.kpkg
+sha256=ecb76bb64c88d1e547c334fa41d8c88ce90f4bd1ed56f80979851aa8f02e3d74
+---
+name=libseccomp
+version=2.6.1-r0
+desc=interface to the Linux Kernel's syscall filtering mechanism
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libseccomp-2.6.1-r0.kpkg
+sha256=d5fecb837ba9de8e26cbaf180c38d4e61b2f9cab7c23ca6bdbb9848dd2406368
+---
+name=libsm
+version=1.2.6-r0
+desc=X11 Session Management library
+deps=libice,musl,libuuid
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libsm-1.2.6-r0.kpkg
+sha256=3791b18af852f31b98e78f352cc92ec4a8d96de1af21a03cfe920c9f48e85c6d
+---
+name=libssh2
+version=1.11.1-r4
+desc=library for accessing ssh1/ssh2 protocol servers
+deps=musl,libcrypto3,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libssh2-1.11.1-r4.kpkg
+sha256=945996625fd29f07059c86d12e91098fed1cdc275edd115dfb5835ff11c456d4
+---
+name=libstdc++
+version=15.2.0-r9
+desc=GNU C++ standard runtime library
+deps=musl,libgcc
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libstdc++-15.2.0-r9.kpkg
+sha256=be78cc8bc6b0ec0f59f41a1f483d192a3902b09ce2fd4fbd30634855c5a2ca3c
+---
+name=libtasn1
+version=4.21.0-r0
+desc=The ASN.1 library used in GNUTLS
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libtasn1-4.21.0-r0.kpkg
+sha256=4bb304255c6f8c59b0f73807efc4c07d9695d2c8b0c5ffcf764baa1a4cb534a1
+---
+name=libunistring
+version=1.4.2-r0
+desc=Library for manipulating Unicode strings and C strings
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libunistring-1.4.2-r0.kpkg
+sha256=4eac0a2946d13fa53a2a382b390336419b69fc0ba9b85b1d7a4f4cf61a2da831
+---
+name=libutempter
+version=1.2.3-r2
+desc=Library interface to record user sessions in utmp/wtmp files
+deps=musl,skalibs-libs,utmps-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libutempter-1.2.3-r2.kpkg
+sha256=d8949ef2147f19678ceadc27b214c1059ed0c602539b7391477c416625c28f08
+---
+name=libuuid
+version=2.42.4-r3
+desc=DCE compatible Universally Unique Identifier library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libuuid-2.42.4-r3.kpkg
+sha256=389bdc020266a95f3fa49e02f4942d0edebbc28997a6bb85fc6ff6321932bb83
+---
+name=libuv
+version=1.52.1-r0
+desc=Cross-platform asychronous I/O
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libuv-1.52.1-r0.kpkg
+sha256=200b32c7510307c829b4470665e9f5fe5f11cab16ec26559de36c339c8407041
+---
+name=libx11
+version=1.8.14-r0
+desc=X11 client-side library
+deps=musl,libxcb
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libx11-1.8.14-r0.kpkg
+sha256=ba61dcafd82feead25cd9b153671a3c4efc4b8e77c4864b7ac1e82f3e89f4065
+---
+name=libxau
+version=1.0.12-r0
+desc=X11 authorisation library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxau-1.0.12-r0.kpkg
+sha256=ac7710b3994088e673b30560dc748ab3a1ef7574bc69ba47549566e9fc95bef3
+---
+name=libxcb
+version=1.17.0-r2
+desc=X11 client-side library
+deps=libxau,libxdmcp,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxcb-1.17.0-r2.kpkg
+sha256=7d97616d039d14959aa8c3e5380f51c1313768e9e5ec9a75e2db9326800b7336
+---
+name=libxcomposite
+version=0.4.7-r0
+desc=X11 Composite extension library
+deps=libx11,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxcomposite-0.4.7-r0.kpkg
+sha256=6a7237a29a0a4ef1b5adca06b47518a08cfe0aba7342af9056435e009ccb0acf
+---
+name=libxcursor
+version=1.2.3-r0
+desc=X cursor management library
+deps=libx11,libxfixes,libxrender,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxcursor-1.2.3-r0.kpkg
+sha256=0a46ebbe24b74ec33e55fe03edefad14c3361a22977237d6adde2b99ff1bef6d
+---
+name=libxcvt
+version=0.1.3-r0
+desc=xorg xcvt library and cvt program
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxcvt-0.1.3-r0.kpkg
+sha256=5d2bfbc041e5b6574f81ac93315a3137f626a80d781dec1fe28ba09da51a1fa8
+---
+name=libxdamage
+version=1.1.7-r0
+desc=X11 damaged region extension library
+deps=libx11,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxdamage-1.1.7-r0.kpkg
+sha256=29ddda633b8465883eceb2e6e9eb73b5e4c48515b60f17fcadc19c8f12f9cac4
+---
+name=libxdmcp
+version=1.1.5-r1
+desc=X11 Display Manager Control Protocol library
+deps=libbsd,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxdmcp-1.1.5-r1.kpkg
+sha256=06cc0a6b779d3de25b725df6f1f178f747915c0cd6b5926bcfdc8cf652b70d37
+---
+name=libxext
+version=1.3.7-r0
+desc=X11 miscellaneous extensions library
+deps=libx11,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxext-1.3.7-r0.kpkg
+sha256=0f986b1b06163d1fad82f854f950d691b4568e9de0fc3ea11813e4f1c56eafe8
+---
+name=libxfce4ui
+version=4.20.1-r1
+desc=Widgets library for the Xfce desktop environment
+deps=libice,libsm,libx11,libatk-1.0,musl,libepoxy,gtk+3.0,gdk-pixbuf,glib,libgtop,libintl,startup-notification,libxfce4util,xfconf
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxfce4ui-4.20.1-r1.kpkg
+sha256=c488f308cb9133550ae5e277b5c1919197d6c47d3abfdf9d03092fdb983e031d
+---
+name=libxfce4util
+version=4.20.1-r0
+desc=Basic utility non-GUI functions for Xfce
+deps=musl,glib,libintl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxfce4util-4.20.1-r0.kpkg
+sha256=7efcd2e8a0533997e6f24d95cca8855c7db53276ffd4f998623107581ca1f49f
+---
+name=libxfixes
+version=6.0.2-r0
+desc=X11 miscellaneous 'fixes' extension library
+deps=libx11,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxfixes-6.0.2-r0.kpkg
+sha256=5af58abfd08ecd2a9fd254b3996515fa6b6784c5213a9ccd561e541d37c9f4ed
+---
+name=libxfont2
+version=2.0.10-r0
+desc=X.Org X11 libXfont2 runtime library
+deps=musl,libfontenc,freetype,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxfont2-2.0.10-r0.kpkg
+sha256=0859f135753bfd1b902e13dd761b1b4ccf5f3f6eeea4a4df19aa6b6782ab73f0
+---
+name=libxft
+version=2.3.9-r0
+desc=FreeType-based font drawing library for X
+deps=libx11,libxrender,musl,fontconfig,freetype
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxft-2.3.9-r0.kpkg
+sha256=690b145fb0747ac8ec495b1d23fcdf40de27058487dbd475b841f96e0185ccab
+---
+name=libxi
+version=1.8.4-r0
+desc=X11 Input extension library
+deps=libx11,libxext,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxi-1.8.4-r0.kpkg
+sha256=0a8cb86c23f42c39bc7f68cd403a09eb6afb42acfd38a08bbdc0edaa04d5c35c
+---
+name=libxinerama
+version=1.1.6-r0
+desc=X11 Xinerama extension library
+deps=libx11,libxext,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxinerama-1.1.6-r0.kpkg
+sha256=660f38e5473a6b61a71d5a447956400f3d13ddbe2bfdb0e03ed057349a917cb9
+---
+name=libxkbcommon
+version=1.13.2-r0
+desc=keyboard handling library
+deps=xkeyboard-config,musl,libxml2
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxkbcommon-1.13.2-r0.kpkg
+sha256=13737ae6cf964734a06b13d6773279e0b2e2aa9a3c2c897038791eb4da16f0d3
+---
+name=libxkbfile
+version=1.2.0-r0
+desc=X11 keyboard file manipulation library
+deps=libx11,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxkbfile-1.2.0-r0.kpkg
+sha256=24fe942d55b7cfb410883bcd337cdcf25697819f8952c326f39ba517a5a7bb9f
+---
+name=libxml2
+version=2.13.9-r5
+desc=XML parsing library, version 2
+deps=musl,xz-libs,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxml2-2.13.9-r5.kpkg
+sha256=2733dda41ab8b229eea355cf45a5ce2cbe2d9c1f682c942128939ea1591751a1
+---
+name=libxrandr
+version=1.5.5-r0
+desc=X11 RandR extension library
+deps=libx11,libxext,libxrender,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxrandr-1.5.5-r0.kpkg
+sha256=844ecc908ecfde33019626d6dc4bb060b24b58f4e0bb69d70569e008e10cfefc
+---
+name=libxrender
+version=0.9.13-r0
+desc=X Rendering Extension client library
+deps=libx11,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxrender-0.9.13-r0.kpkg
+sha256=05497eee4b70c98400dd4fafdb954309d2cbf28fac8328f494e817e26f8c7d7a
+---
+name=libxshmfence
+version=1.3.3-r0
+desc=X11 shared memory fences
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxshmfence-1.3.3-r0.kpkg
+sha256=155478faa47f2a836ab6930511beedebee053ccacd253bb91f8d13fef4915b11
+---
+name=libxxf86vm
+version=1.1.7-r0
+desc=X11 XFree86 video mode extension library
+deps=libx11,libxext,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/libxxf86vm-1.1.7-r0.kpkg
+sha256=da4747e626f0d14bf0095d79ab4231de0dbe8b0c4df595e585cfa81f815d2c72
+---
+name=linux-firmware-gpu
+version=rolling
+desc=Прошивки видеокарт amdgpu/i915/radeon из linux-firmware
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/linux-firmware-gpu-rolling.kpkg
+sha256=f91b4f3d697c9731dbd13b6dfa925aff2cd4eaadbd19917067683b69e090420d
+---
+name=linux-firmware-net
+version=rolling
+desc=Прошивки Wi-Fi и Ethernet из linux-firmware
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/linux-firmware-net-rolling.kpkg
+sha256=553d067e99a1ffd033b758c80248ac8695203445b8ce93b3808349e93c416df9
+---
+name=llvm23-libs
+version=23.1.6-r0
+desc=LLVM 23 runtime library
+deps=musl,libffi,libgcc,libstdc++,libxml2,zlib,zstd-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/llvm23-libs-23.1.6-r0.kpkg
+sha256=1d20873fd6ea2a22a5c09fafe3151eb22feafdf85fab6703a06792bacc2c1cc8
+---
+name=lua5.1
+version=5.1.5-r13
+desc=A powerful light-weight programming language designed for extending applications.
+deps=musl,lua5.1-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/lua5.1-5.1.5-r13.kpkg
+sha256=54937853d2bf5cd56500fce2102b884f815f346b51a8fa06abcbceef6f83714d
+---
+name=lua5.1-libs
+version=5.1.5-r13
+desc=Lua dynamic library runtime
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/lua5.1-libs-5.1.5-r13.kpkg
+sha256=6106c61679f542d5afa5c59ac0698791384e7ecb65cf6e8674e6669b6d368f8a
+---
+name=lua5.1-lpeg
+version=1.1.0-r1
+desc=Pattern-matching library for Lua 5.1
+deps=lua5.1,musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/lua5.1-lpeg-1.1.0-r1.kpkg
+sha256=4d6873854a9a9b1cdbe4ea41c855d296b0b627456d6f3f1795771e142650fb8d
+---
+name=luajit
+version=2.1_p20251030-r0
+desc=OpenResty's branch of LuaJIT
+deps=musl,libgcc
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/luajit-2.1_p20251030-r0.kpkg
+sha256=4c663c6b550f0aaeedef0af76a04594ba3982581f78acb2bda97babef16114a8
+---
+name=lz4-libs
+version=1.10.0-r1
+desc=LZ4 is lossless compression algorithm with fast decoder @ multiple GB/s per core. (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/lz4-libs-1.10.0-r1.kpkg
+sha256=86a8d63d2da46135afecd3895a69b92fc8356bab95ddf3a8cfbe873228730eda
+---
+name=mc
+version=4.8.33-r3
+desc=Filemanager/shell that emulates Norton Commander
+deps=musl,e2fsprogs-libs,glib,gpm-libs,libintl,slang,libssh2
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mc-4.8.33-r3.kpkg
+sha256=83262e077aa98bc4bddd2d763093f8c4a1c074ae5dc3f66656f3856af797b2d7
+---
+name=mesa
+version=26.3.1-r0
+desc=Mesa DRI OpenGL library
+deps=llvm23-libs,spirv-tools,libx11,musl,libdrm,libelf,libexpat,libgcc,libstdc++,libxcb,libxshmfence,zlib,zstd-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mesa-26.3.1-r0.kpkg
+sha256=4be9f42c86ad5b5558679153b0cd9f40f244b69df48e3ef56aabf1c81898af4b
+---
+name=mesa-dri-gallium
+version=26.3.1-r0
+desc=Mesa gallium DRI drivers
+deps=mesa,musl,mesa-gbm
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mesa-dri-gallium-26.3.1-r0.kpkg
+sha256=25437a3aad95ee244c2bcc6772184127c783c5a579fd24307b51533ce9a031c3
+---
+name=mesa-egl
+version=26.3.1-r0
+desc=Mesa libEGL runtime libraries
+deps=mesa,mesa-gles,libx11,musl,libdrm,libexpat,mesa-gbm,libgcc,wayland-libs-client,libxcb
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mesa-egl-26.3.1-r0.kpkg
+sha256=6d13c653cca0dd74c4fb3184fa758b4b589be7436e73e46b52f223aa409c335c
+---
+name=mesa-gbm
+version=26.3.1-r0
+desc=Mesa gbm library
+deps=mesa,musl,libdrm,libexpat,libgcc
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mesa-gbm-26.3.1-r0.kpkg
+sha256=8169b4c6984b1a1e5a264f7f506c476801953ad8d44fa898189933b37f1c6776
+---
+name=mesa-gl
+version=26.3.1-r0
+desc=Mesa libGL runtime libraries
+deps=mesa,libx11,libxext,libxxf86vm,musl,libdrm,libexpat,libgcc,libxcb
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mesa-gl-26.3.1-r0.kpkg
+sha256=0ae7308fd3ac1b020693fac93fdf9c60fa8a852bf85663c9ea641bee4d005d34
+---
+name=mesa-gles
+version=26.3.1-r0
+desc=Mesa libGLESv2 runtime libraries
+deps=mesa
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mesa-gles-26.3.1-r0.kpkg
+sha256=4c759eccb727d0b408e60441f6eb4a38328a430f321b50b8fd4b23afaf8fcf19
+---
+name=microcode-amd
+version=rolling
+desc=Официальные микрокоды AMD (linux-firmware/amd-ucode)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/microcode-amd-rolling.kpkg
+sha256=8ad2aeee0904aebf9c8f191f8c95426d3726cfa64b9cf0eb268bb9178fcd0030
+---
+name=microcode-intel
+version=rolling
+desc=Официальные микрокоды Intel (intel-ucode)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/microcode-intel-rolling.kpkg
+sha256=436828ed7455858395532aa879529ce40500986acfde4d47889b579080e5a496
+---
+name=mkfontscale
+version=1.2.4-r0
+desc=Scalable font index generator for X
+deps=bash-binsh,musl,libfontenc,freetype,zlib
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/mkfontscale-1.2.4-r0.kpkg
+sha256=3ad64b14b411f3e714a0efc7a6f4f7d1474e09423cedc451a1f9ba0058d871a9
+---
+name=musl
+version=1.2.6-r7
+desc=the musl c library (libc) implementation
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/musl-1.2.6-r7.kpkg
+sha256=e5c97ce132238764545c0b4224d075d650b5b33a8db1e6d3b6f1a0149e6cc2d2
+---
+name=ncurses-terminfo-base
+version=6.6_p20261114-r0
+desc=Descriptions of common terminals
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/ncurses-terminfo-base-6.6_p20261114-r0.kpkg
+sha256=a5181009a1a210a15a34b50560cda3e5330721e82359bdcfdc2d90f775cdbc2d
+---
+name=neovim
+version=0.12.2-r1
+desc=Vim-fork focused on extensibility and agility
+deps=lua5.1-lpeg,tree-sitter-c,tree-sitter-lua,tree-sitter-markdown,tree-sitter-vim,tree-sitter-vimdoc,tree-sitter-query,musl,libintl,luajit,libluv,tree-sitter,unibilium,utf8proc,libuv
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/neovim-0.12.2-r1.kpkg
+sha256=737d89398186461b1290d98e03d780be59546dde2802ae60eed597e5ecc2ad6e
+---
+name=nettle
+version=3.10.2-r0
+desc=Low-level cryptographic library
+deps=musl,gmp
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/nettle-3.10.2-r0.kpkg
+sha256=27189c62308cb00bc01a4eb3bf285fc007016be4de1beccdea62aa4ea81886ff
+---
+name=p11-kit
+version=0.26.2-r1
+desc=Library for loading and sharing PKCS#11 modules
+deps=musl,libffi,libtasn1
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/p11-kit-0.26.2-r1.kpkg
+sha256=6bc99a4ffdef18e2936ee5b4dc16410f42da27ceba0e8cade8739008106a6867
+---
+name=pango
+version=1.58.2-r0
+desc=library for layout and rendering of text
+deps=libx11,libxft,libxrender,musl,cairo,fontconfig,freetype,fribidi,glib,harfbuzz
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/pango-1.58.2-r0.kpkg
+sha256=3611bddac477a45226e88332ddce62c17364ee11586216892245ce9307e2af4f
+---
+name=pcre2
+version=10.49-r0
+desc=Perl-compatible regular expression library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/pcre2-10.49-r0.kpkg
+sha256=7915f3e8b5e66e4b952c77e90efde7fb83347f82183a6f014b8e1ace430d0c65
+---
+name=pixman
+version=0.46.4-r0
+desc=Low-level pixel manipulation library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/pixman-0.46.4-r0.kpkg
+sha256=c82806b57b7dd1ad40897c4ea2799fae52f114ab38138fa39eb30d9e83c18a9c
+---
+name=pkgconf
+version=3.0.11-r0
+desc=development framework configuration tools
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/pkgconf-3.0.11-r0.kpkg
+sha256=388fac047af45d5055f72e494f7005d25264be98143d855fbcbba60fe27a86ce
+---
+name=readline
+version=8.3.3-r1
+desc=GNU readline library
+deps=musl,libncursesw
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/readline-8.3.3-r1.kpkg
+sha256=b3e17c4911ac7c264d1ba2ff717b9f1f33085bf788a15105dde1233af9d2171d
+---
+name=shared-mime-info
+version=2.4-r7
+desc=Freedesktop.org Shared MIME Info
+deps=bash-binsh,pkgconf,musl,libgcc,glib,libstdc++,libxml2
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/shared-mime-info-2.4-r7.kpkg
+sha256=38b9b39c03fb4b6fedb1a388f829c7855e4d66e48350f25af383f68ae5004857
+---
+name=simdutf
+version=9.4.0-r0
+desc=Unicode validation and transcoding at billions of characters per second
+deps=musl,libgcc,libstdc++
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/simdutf-9.4.0-r0.kpkg
+sha256=db57f4636c6f0831a89bdfcb8d66ba33f5899d8f8e72db368e51584b70e2f579
+---
+name=skalibs-libs
+version=2.16.0.0-r0
+desc=Set of general-purpose C programming libraries for skarnet.org software. (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/skalibs-libs-2.16.0.0-r0.kpkg
+sha256=3608151051de0d25392283995a5d16a79c3c3f98b9f8ebcee35e20573496f849
+---
+name=slang
+version=2.3.3-r3
+desc=Powerful interpreted language
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/slang-2.3.3-r3.kpkg
+sha256=0199d4348238b9bc0f4160682ce6544e2781cf64fa2f08716e32b936cd7337dc
+---
+name=spirv-tools
+version=1.4.357.0-r0
+desc=API and commands for processing SPIR-V modules
+deps=musl,libstdc++
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/spirv-tools-1.4.357.0-r0.kpkg
+sha256=20ebce5dd710da7d13c7bfcd0a9a89c56a7c9488145150a925dba0046699d521
+---
+name=startup-notification
+version=0.12-r8
+desc=Monitor and display application startup
+deps=libx11,musl,xcb-util,libxcb
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/startup-notification-0.12-r8.kpkg
+sha256=8e19e01ce7b23eaf5c560226c3a3883f7de8014700750fb9e9766336c94e50c6
+---
+name=tree-sitter
+version=0.27.1-r0
+desc=Incremental parsing system for programming tools
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-0.27.1-r0.kpkg
+sha256=c30d6d98d90e33849e57fe5dd5c123b5dce0e88003655f2280dda1e7e4859261
+---
+name=tree-sitter-c
+version=0.24.2-r0
+desc=C grammar for tree-sitter
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-c-0.24.2-r0.kpkg
+sha256=1b891efa066590421304cae361761c99b05bb6136600c1e761cd6fb314a5870d
+---
+name=tree-sitter-lua
+version=0.5.0-r0
+desc=Lua grammar for tree-sitter
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-lua-0.5.0-r0.kpkg
+sha256=311d1799076251f4a2237b78ad7448e6540cb7339b4f681bafdec9dc569aac52
+---
+name=tree-sitter-markdown
+version=0.5.3-r0
+desc=A markdown grammar for tree-sitter
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-markdown-0.5.3-r0.kpkg
+sha256=89f74472932763e8891f68640da21a20f7bea2272d3afa9365b36bb3f29a76a6
+---
+name=tree-sitter-query
+version=0.8.0-r0
+desc=A tree-sitter parser for tree-sitter query files (scheme-like)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-query-0.8.0-r0.kpkg
+sha256=d416cd9754fdde9008de4d2990978784fe40ae5ec05f79666af290222d13e385
+---
+name=tree-sitter-vim
+version=0.8.1-r0
+desc=A tree-sitter parser for Vimscript files
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-vim-0.8.1-r0.kpkg
+sha256=1b45cb1111f4b23b62e3108c68b72fc22746733a692cab8ba2269077f71cec44
+---
+name=tree-sitter-vimdoc
+version=4.3.0-r1
+desc=tree-sitter grammar that implements the vimdoc spec
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/tree-sitter-vimdoc-4.3.0-r1.kpkg
+sha256=4a7c234494186c24851fa19fce3f0e371e4cef4c9f61fc40d1d646ca9a529109
+---
+name=unibilium
+version=2.1.4-r2
+desc=Terminfo parsing library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/unibilium-2.1.4-r2.kpkg
+sha256=142de3da1ecdc8de664361e6a889e5f11b583e2c4969dc265ab4ff05ec2db62d
+---
+name=utf8proc
+version=2.12.0-r0
+desc=Clean C library for processing UTF-8 Unicode data
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/utf8proc-2.12.0-r0.kpkg
+sha256=dacae54899bc2f9d5fb967ef963e3bcd5c9989310813c7083ea532e2cf5bdaac
+---
+name=util-macros
+version=1.20.2-r0
+desc=X.Org Autotools macros
+deps=pkgconf
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/util-macros-1.20.2-r0.kpkg
+sha256=1b82af39c65b166ff98bdbec773a7ccc4623d3d37440b024c1809b211a6896eb
+---
+name=utmps-libs
+version=0.1.3.4-r1
+desc=A secure utmp/wtmp implementation (libraries)
+deps=musl,skalibs-libs
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/utmps-libs-0.1.3.4-r1.kpkg
+sha256=a4009e5e744c24c48c59c337d5b8d5527a72ea8a76eea21ca4f35082793cd828
+---
+name=vte3
+version=0.85.0-r1
+desc=Virtual Terminal Emulator library
+deps=adwaita-fonts,vte3-profile,libatk-1.0,musl,cairo-gobject,cairo,fribidi,libgcc,gtk+3.0,glib,gnutls,icu-libs,libintl,lz4-libs,pango,pcre2,simdutf,libstdc++
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/vte3-0.85.0-r1.kpkg
+sha256=e7bf923eb604cca4ddcab836b37cfcf38683e5f127fc3e7adcfd7e9a353f6e44
+---
+name=vte3-profile
+version=0.85.0-r1
+desc=Virtual Terminal Emulator library (profile files)
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/vte3-profile-0.85.0-r1.kpkg
+sha256=66be81ec78b10b93f8ec91a9e786836e19353effcb148b777021517c5cf2b16e
+---
+name=wayland-libs-client
+version=1.26.0-r0
+desc=A computer display server protocol (client library)
+deps=musl,libffi
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/wayland-libs-client-1.26.0-r0.kpkg
+sha256=b8bc1ceeb0adf6cad3b750155121d76bf4e0603bdb1d9ff4f5c0acec7424be48
+---
+name=wayland-libs-cursor
+version=1.26.0-r0
+desc=A computer display server protocol (cursor library)
+deps=musl,wayland-libs-client
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/wayland-libs-cursor-1.26.0-r0.kpkg
+sha256=4f9bf22e743ae92b633576310222bd472bb5a1aea7f9ac8c959b338b9a224083
+---
+name=wayland-libs-egl
+version=1.26.0-r0
+desc=A computer display server protocol (egl library)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/wayland-libs-egl-1.26.0-r0.kpkg
+sha256=9ebc45e7d6f90de22470f615df0ae3acc6880a47ed95fb2c606acba937262c85
+---
+name=xcb-util
+version=0.4.1-r3
+desc=Utility libraries for X C-language Binding
+deps=musl,libxcb
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xcb-util-0.4.1-r3.kpkg
+sha256=fbeef1f84c70b78085ddaa20f183444183ebb9fdad637a52c0f87f7264cca825
+---
+name=xfce4
+version=4.20-r0
+desc=XFCE 4 meta package
+deps=font-dejavu
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xfce4-4.20-r0.kpkg
+sha256=e50493187054fcbe6e55d8c15ec9f926afdbe9e2e643fc770ecb5cfacac7f9b2
+---
+name=xfce4-terminal
+version=1.2.0-r0
+desc=A modern terminal emulator primarly for the Xfce desktop environment
+deps=hicolor-icon-theme,libx11,libatk-1.0,musl,cairo,gtk+3.0,gdk-pixbuf,glib,gtk-layer-shell,pango,pcre2,libutempter,vte3,libxfce4ui,libxfce4util,xfconf
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xfce4-terminal-1.2.0-r0.kpkg
+sha256=ead01559d656ad2f1d6d10c27adaacedfa221d13c8acb0e35e5c438c8c18a8a4
+---
+name=xfconf
+version=4.20.0-r2
+desc=Hierarchical configuration system for Xfce
+deps=musl,glib,libxfce4util
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xfconf-4.20.0-r2.kpkg
+sha256=26aa2ab10b1176309eeb102a99842557277a5478150079429a523bcbdf1eabe8
+---
+name=xkbcomp
+version=1.5.0-r0
+desc=XKBD keymap compiler
+deps=libx11,musl,libxkbfile
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xkbcomp-1.5.0-r0.kpkg
+sha256=6d4b3b8fcfcb7dac4614154799656ffc9f262004d54c5f6ccb9a0d3498e636e4
+---
+name=xkeyboard-config
+version=2.49-r0
+desc=X keyboard configuration files
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xkeyboard-config-2.49-r0.kpkg
+sha256=523ec8593badb1226f466acb28c9a430cba28396f5dd87f5e5597585d34d9c76
+---
+name=xorg-server
+version=21.1.26-r0
+desc=X.Org X servers
+deps=font-cursor-misc,font-misc-misc,mesa-egl,xkbcomp,xkeyboard-config,xorg-server-common,mesa-gl,libxau,libxdmcp,libxfont2,musl,libdrm,libepoxy,mesa-gbm,nettle,libpciaccess,pixman,eudev-libs,libxcvt,libxshmfence
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xorg-server-21.1.26-r0.kpkg
+sha256=ebf6a348ccb523d4c98c7d32c8627e4f7f2c8f70d88e12e3044b55b9235349a6
+---
+name=xorg-server-common
+version=21.1.26-r0
+desc=Xorg server common files
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xorg-server-common-21.1.26-r0.kpkg
+sha256=51ffaa2b96d0cb8a618fdb3f20865974e07656c6c2120cfcd62c0012328e567c
+---
+name=xz-libs
+version=5.8.5-r0
+desc=Library and CLI tools for XZ and LZMA compressed files (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/xz-libs-5.8.5-r0.kpkg
+sha256=caabc10b44ff51012bbb763dd7ebb50d19a4bd84a4737b7ba93702c53d3ca1c4
+---
+name=zlib
+version=1.4-r0
+desc=A compression/decompression Library
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/zlib-1.4-r0.kpkg
+sha256=fbfb42cc442c0d53de6c28b059eabe251a5ccd66770076090fe36be318500af9
+---
+name=zstd-libs
+version=1.6.0-r1
+desc=Zstandard - Fast real-time compression algorithm (libraries)
+deps=musl
+url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/zstd-libs-1.6.0-r1.kpkg
+sha256=d5f5ae847acf009d557521d523220ff84a8e0986e19276b2e8fce13bf5527a3e
