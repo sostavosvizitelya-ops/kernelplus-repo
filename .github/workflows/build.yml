@@ -33,7 +33,7 @@ jobs:
             -e KPPM_CACHE=/work/.cache \
             alpine:latest sh -eu -c '
               apk add --no-cache build-base curl wget tar gzip xz python3 \
-                rust cargo bash git linux-headers ca-certificates openssh-keygen
+                rust cargo bash git linux-headers ca-certificates
 
               echo "== kppm"
               if cargo build --release --target x86_64-unknown-linux-musl; then
@@ -56,11 +56,6 @@ jobs:
               echo "== локальный репозиторий"
               python3 scripts/mkindex.py out \
                 --base-url http://127.0.0.1:8080 --output out/INDEX
-              echo "== подпись INDEX"
-              ssh-keygen -t ed25519 -f /tmp/index-key -N "" -q -C "KernelPlus CI"
-              cp /tmp/index-key.pub out/INDEX.pub
-              ssh-keygen -Y sign -f /tmp/index-key -n kppm out/INDEX
-              rm -f /tmp/index-key
               (cd out && python3 -m http.server 8080 >/dev/null 2>&1) &
               HTTPD=$!
               mkdir -p /tmp/test-os/etc/kppm
