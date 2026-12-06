@@ -1,5 +1,6 @@
 /target/
-/out/
+out*/
+__pycache__/
 /kppm
 /.cache/
 /.import-work/

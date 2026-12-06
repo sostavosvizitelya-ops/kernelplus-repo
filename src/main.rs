@@ -12,7 +12,7 @@ use std::os::unix::fs as unixfs;
 use std::path::{Component, Path, PathBuf};
 use std::process::{exit, Command};
 
-const VERSION: &str = "1.1";
+const VERSION: &str = "1.2";
 
 // Репозиторий по умолчанию: INDEX в ветке main.
 const DEFAULT_INDEX_URL: &str =
@@ -25,6 +25,7 @@ fn usage() {
     eprintln!("  kppm install <file.kpkg>      установить пакет в /");
     eprintln!("  kppm remove <name>            удалить пакет");
     eprintln!("  kppm list                     список установленных пакетов");
+    eprintln!("  kppm search [query]           доступные в репозитории пакеты (INDEX)");
     eprintln!("  kppm sync                     скачать INDEX всех репозиториев");
     eprintln!("  kppm get <name>               установить пакет со всеми зависимостями");
 }
@@ -506,6 +507,39 @@ fn cmd_list() {
     }
 }
 
+// Поиск по INDEX репозитория: без аргумента — все доступные пакеты.
+fn cmd_search(query: Option<&str>) {
+    let index_path = db_dir().join("INDEX");
+    let text = fs::read_to_string(&index_path).unwrap_or_else(|_| {
+        die(&format!(
+            "нет {}; выполните 'kppm sync'",
+            index_path.display()
+        ))
+    });
+    let mut items = parse_index(&text);
+    items.sort_by(|a, b| a.name.cmp(&b.name));
+
+    let needle = query.unwrap_or("").to_lowercase();
+    let mut found = 0usize;
+    for p in &items {
+        if !needle.is_empty()
+            && !p.name.to_lowercase().contains(&needle)
+            && !p.desc.to_lowercase().contains(&needle)
+        {
+            continue;
+        }
+        found += 1;
+        if p.desc.is_empty() {
+            println!("{} {}", p.name, p.version);
+        } else {
+            println!("{} {} - {}", p.name, p.version, p.desc);
+        }
+    }
+    if found == 0 {
+        println!("no packages found");
+    }
+}
+
 // ---------------------------------------------------------------------------
 fn cmd_sync() {
     let db = db_dir();
@@ -697,6 +731,13 @@ fn main() {
             cmd_remove(&args[2]);
         }
         "list" => cmd_list(),
+        "search" => {
+            if args.len() > 3 {
+                usage();
+                exit(2);
+            }
+            cmd_search(args.get(2).map(|s| s.as_str()));
+        }
         "sync" => cmd_sync(),
         "get" => {
             if args.len() != 3 {

@@ -9,6 +9,8 @@
 - `kppm build <dir> <out.kpkg>` — собрать пакет из `PKGINFO` + `root/`;
 - `kppm install <file.kpkg>` — установить пакет (в `KPPM_ROOT`);
 - `kppm remove <name>` / `kppm list` — удаление и список;
+- `kppm search [query]` — доступные в репозитории пакеты из `$DB/INDEX`
+  (фильтр по имени и описанию);
 - `kppm sync` — скачать и объединить `INDEX` всех репозиториев из
   `$KPPM_ROOT/etc/kppm/repos` (или из URL по умолчанию);
 - `kppm get <name>` — рекурсивно установить пакет со всеми зависимостями
