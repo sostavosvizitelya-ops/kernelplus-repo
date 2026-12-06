@@ -1,0 +1,3 @@
+name=microcode-amd
+version=rolling
+desc=Официальные микрокоды AMD (linux-firmware/amd-ucode)

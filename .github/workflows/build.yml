@@ -1,0 +1,104 @@
+name: build
+
+# Сборка идёт в контейнере alpine:latest (нативный musl). JS-actions
+# (checkout/release/tmate) запускаются на хосте-раннере: в alpine-контейнере
+# у них нет glibc, поэтому контейнер вызывается через `docker run`.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      debug_ssh:
+        description: "Открыть SSH-сессию tmate для отладки"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build kppm and packages in Alpine
+        env:
+          KPPM_CACHE: /work/.cache
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            -e KPPM_CACHE=/work/.cache \
+            alpine:latest sh -eu -c '
+              apk add --no-cache build-base curl wget tar gzip xz python3 \
+                rust cargo bash git linux-headers
+
+              echo "== kppm"
+              if cargo build --release --target x86_64-unknown-linux-musl; then
+                install -m755 target/x86_64-unknown-linux-musl/release/kppm ./kppm
+              else
+                cargo build --release
+                install -m755 target/release/kppm ./kppm
+              fi
+              ./kppm --version
+              file ./kppm || true
+
+              echo "== рецепты packages/"
+              sh scripts/build-repo.sh
+
+              echo "== импорт Alpine"
+              python3 scripts/import-alpine.py --out out \
+                musl busybox mc neovim xorg-server xfce4 xfce4-terminal \
+                mesa-dri-gallium
+
+              echo "== локальный репозиторий"
+              python3 scripts/mkindex.py out \
+                --base-url http://127.0.0.1:8080 --output out/INDEX
+              (cd out && busybox httpd -p 8080 -h .) &
+              HTTPD=$!
+              mkdir -p /tmp/test-os/etc/kppm
+              echo http://127.0.0.1:8080/INDEX > /tmp/test-os/etc/kppm/repos
+              sleep 2
+
+              KPPM_ROOT=/tmp/test-os ./kppm sync
+              KPPM_ROOT=/tmp/test-os ./kppm get mc
+              KPPM_ROOT=/tmp/test-os ./kppm list
+              test -x /tmp/test-os/usr/bin/mc || test -x /tmp/test-os/bin/mc
+              echo "== установка mc с зависимостями: OK"
+              kill $HTTPD
+            '
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
+      - name: SSH debug (tmate)
+        if: always() && github.event_name == 'workflow_dispatch' && github.event.inputs.debug_ssh == 'true'
+        uses: mxschmitt/action-tmate@v3
+        with:
+          limit-access-to-actor: true
+
+      - name: Publish .kpkg to Releases
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: packages
+          name: packages
+          body: "Бинарные пакеты KernelPlus (.kpkg)"
+          files: out/*.kpkg
+          overwrite_files: true
+
+      - name: Update INDEX in main
+        if: success()
+        run: |
+          python3 scripts/mkindex.py out \
+            --base-url "https://github.com/${{ github.repository }}/releases/download/packages" \
+            --output INDEX
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add INDEX
+          if git diff --cached --quiet; then
+            echo "INDEX не изменился"
+          else
+            git commit -m "chore: update INDEX [skip ci]"
+            git push
+          fi

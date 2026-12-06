@@ -1,0 +1,12 @@
+#!/bin/sh
+# Регистрируем bash и sh в /etc/shells.
+ROOT="${KPPM_ROOT:-/}"
+SHELLS="${ROOT%/}/etc/shells"
+
+mkdir -p "$(dirname "$SHELLS")"
+touch "$SHELLS"
+for sh in /bin/bash /bin/sh; do
+    if ! grep -qxF "$sh" "$SHELLS" 2>/dev/null; then
+        echo "$sh" >> "$SHELLS"
+    fi
+done

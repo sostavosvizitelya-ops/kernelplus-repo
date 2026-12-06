@@ -1,0 +1,8 @@
+/target/
+/out/
+/kppm
+/.cache/
+/.import-work/
+packages/*/root/
+packages/*/.build/
+*.part

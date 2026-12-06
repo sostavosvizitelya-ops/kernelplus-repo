@@ -1,0 +1,3 @@
+name=linux-firmware-net
+version=rolling
+desc=Прошивки Wi-Fi и Ethernet из linux-firmware

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Обновляем зависимости модулей после установки пакета.
+KVER="${KVER:-$(uname -r)}"
+ROOT="${KPPM_ROOT:-/}"
+
+if command -v depmod >/dev/null 2>&1; then
+    depmod -a -b "$ROOT" "$KVER" 2>/dev/null || depmod -a "$KVER" || true
+fi
