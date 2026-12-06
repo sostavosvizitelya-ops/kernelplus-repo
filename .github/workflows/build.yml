@@ -56,7 +56,7 @@ jobs:
               echo "== локальный репозиторий"
               python3 scripts/mkindex.py out \
                 --base-url http://127.0.0.1:8080 --output out/INDEX
-              (cd out && busybox httpd -p 8080 -h .) &
+              (cd out && python3 -m http.server 8080 >/dev/null 2>&1) &
               HTTPD=$!
               mkdir -p /tmp/test-os/etc/kppm
               echo http://127.0.0.1:8080/INDEX > /tmp/test-os/etc/kppm/repos
