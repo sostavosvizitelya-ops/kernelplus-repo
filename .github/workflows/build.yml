@@ -33,7 +33,7 @@ jobs:
             -e KPPM_CACHE=/work/.cache \
             alpine:latest sh -eu -c '
               apk add --no-cache build-base curl wget tar gzip xz python3 \
-                rust cargo bash git linux-headers
+                rust cargo bash git linux-headers ca-certificates openssh-keygen
 
               echo "== kppm"
               if cargo build --release --target x86_64-unknown-linux-musl; then
@@ -56,6 +56,11 @@ jobs:
               echo "== локальный репозиторий"
               python3 scripts/mkindex.py out \
                 --base-url http://127.0.0.1:8080 --output out/INDEX
+              echo "== подпись INDEX"
+              ssh-keygen -t ed25519 -f /tmp/index-key -N "" -q -C "KernelPlus CI"
+              cp /tmp/index-key.pub out/INDEX.pub
+              ssh-keygen -Y sign -f /tmp/index-key -n kppm out/INDEX
+              rm -f /tmp/index-key
               (cd out && python3 -m http.server 8080 >/dev/null 2>&1) &
               HTTPD=$!
               mkdir -p /tmp/test-os/etc/kppm
@@ -79,13 +84,58 @@ jobs:
 
       - name: Publish .kpkg to Releases
         if: success()
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: packages
-          name: packages
-          body: "Бинарные пакеты KernelPlus (.kpkg)"
-          files: out/*.kpkg
-          overwrite_files: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import glob, hashlib, json, os, subprocess, time
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = subprocess.run(
+              ["gh", "api", f"repos/{repo}/releases/tags/packages"],
+              capture_output=True, text=True
+          )
+          if rel.returncode != 0:
+              subprocess.run([
+                  "gh", "release", "create", "packages",
+                  "--title", "packages",
+                  "--notes", "Бинарные пакеты KernelPlus (.kpkg)"
+              ], check=True)
+              assets = {}
+          else:
+              rel_id = json.loads(rel.stdout)["id"]
+              pages = subprocess.run(
+                  ["gh", "api", "--paginate", "--slurp",
+                   f"repos/{repo}/releases/{rel_id}/assets?per_page=100"],
+                  capture_output=True, text=True, check=True
+              )
+              assets = {
+                  a["name"]: a.get("digest", "")
+                  for page in json.loads(pages.stdout)
+                  for a in page
+              }
+
+          for path in sorted(glob.glob("out/*.kpkg")):
+              name = os.path.basename(path)
+              with open(path, "rb") as f:
+                  h = hashlib.sha256(f.read()).hexdigest()
+              if assets.get(name) == f"sha256:{h}":
+                  print(f"skip (unchanged): {name}")
+                  continue
+              for attempt in range(1, 6):
+                  up = subprocess.run(
+                      ["gh", "release", "upload", "packages", path, "--clobber"],
+                      capture_output=True, text=True
+                  )
+                  if up.returncode == 0:
+                      print(f"uploaded: {name}")
+                      time.sleep(1)
+                      break
+                  print(f"retry {attempt}/5 for {name}: {up.stderr.strip()}")
+                  time.sleep(15 * attempt)
+              else:
+                  raise SystemExit(f"failed to upload {name}")
+          PY
 
       - name: Update INDEX in main
         if: success()

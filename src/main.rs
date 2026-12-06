@@ -5,14 +5,16 @@
 //
 // Сеть и хеши — через системные curl/wget и sha256sum, без тяжёлых крейтов.
 
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::fs;
 use std::io::{self, BufReader, BufWriter, Write};
 use std::os::unix::fs as unixfs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::{exit, Command};
 
-const VERSION: &str = "1.2";
+const VERSION: &str = "1.3";
 
 // Репозиторий по умолчанию: INDEX в ветке main.
 const DEFAULT_INDEX_URL: &str =
@@ -21,13 +23,16 @@ const DEFAULT_INDEX_URL: &str =
 fn usage() {
     eprintln!("KernelPlus Package Manager (kppm) {}", VERSION);
     eprintln!("usage:");
-    eprintln!("  kppm build <dir> <out.kpkg>   собрать пакет из папки (PKGINFO + root/)");
-    eprintln!("  kppm install <file.kpkg>      установить пакет в /");
-    eprintln!("  kppm remove <name>            удалить пакет");
-    eprintln!("  kppm list                     список установленных пакетов");
-    eprintln!("  kppm search [query]           доступные в репозитории пакеты (INDEX)");
-    eprintln!("  kppm sync                     скачать INDEX всех репозиториев");
-    eprintln!("  kppm get <name>               установить пакет со всеми зависимостями");
+    eprintln!("  kppm build <dir> <out.kpkg>        собрать пакет из папки (PKGINFO + root/)");
+    eprintln!("  kppm install [--force] <file.kpkg> установить пакет в /");
+    eprintln!("  kppm remove <name>                 удалить пакет");
+    eprintln!("  kppm list                          список установленных пакетов");
+    eprintln!("  kppm search [query]                доступные в репозитории пакеты (INDEX)");
+    eprintln!("  kppm sync                          скачать INDEX всех репозиториев");
+    eprintln!("  kppm get [--force] [--allow-unverified] <name>");
+    eprintln!("                                     установить пакет со всеми зависимостями");
+    eprintln!("  kppm upgrade [--allow-unverified] [name...]");
+    eprintln!("                                     обновить устаревшие пакеты (все или listed)");
 }
 
 fn die(msg: &str) -> ! {
@@ -55,6 +60,9 @@ fn repos_file() -> PathBuf {
     root().join("etc/kppm/repos")
 }
 
+// Namespace for ssh-keygen -Y signatures of INDEX.
+const INDEX_SIGN_NAMESPACE: &str = "kppm";
+
 #[derive(Clone, Default)]
 struct PkgInfo {
     name: String,
@@ -74,6 +82,27 @@ fn parse_deps(v: &str) -> Vec<String> {
         }
     }
     out
+}
+
+// Имя пакета должно быть безопасным сегментом пути: только [A-Za-z0-9._-],
+// без '/', '..', ведущей точки и пустое. Проверяется до обращения к путям БД.
+fn validate_pkg_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err("пустое имя пакета".to_string());
+    }
+    if name.starts_with('.') {
+        return Err("имя пакета не может начинаться с '.'".to_string());
+    }
+    if name.contains("..") || name.contains('/') {
+        return Err("имя пакета содержит недопустимые символы".to_string());
+    }
+    if !name
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.' || c == '-')
+    {
+        return Err("имя пакета содержит недопустимые символы".to_string());
+    }
+    Ok(())
 }
 
 fn parse_pkginfo(text: &str) -> PkgInfo {
@@ -173,12 +202,22 @@ fn safe_rel(p: &Path) -> bool {
     !p.as_os_str().is_empty() && p.components().all(|c| matches!(c, Component::Normal(_)))
 }
 
+// Эксклюзивный временный каталог: create_dir атомарен, поэтому имя
+// "pid+наносекунды" больше не гонится (/tmp может быть общий).
 fn make_temp() -> PathBuf {
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    env::temp_dir().join(format!("kppm-{}-{}", std::process::id(), nanos))
+    for _ in 0..1000 {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir = env::temp_dir().join(format!("kppm-{}-{}", std::process::id(), nanos));
+        match fs::create_dir(&dir) {
+            Ok(()) => return dir,
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(_) => return dir,
+        }
+    }
+    env::temp_dir().join(format!("kppm-{}", std::process::id()))
 }
 
 // ---------------------------------------------------------------------------
@@ -253,6 +292,9 @@ fn cmd_build(dir: &Path, out: &Path) {
     if info.name.is_empty() {
         die("PKGINFO: не указан name");
     }
+    if let Err(e) = validate_pkg_name(&info.name) {
+        die(&format!("PKGINFO: {e}"));
+    }
     if info.version.is_empty() {
         die("PKGINFO: не указан version");
     }
@@ -260,21 +302,16 @@ fn cmd_build(dir: &Path, out: &Path) {
     let file = fs::File::create(out).unwrap_or_else(|e| die(&format!("создать {}: {e}", out.display())));
     let enc = flate2::write::GzEncoder::new(BufWriter::new(file), flate2::Compression::default());
     let mut builder = tar::Builder::new(enc);
-    // Симлинки пакуем как симлинки, даже если цель пока отсутствует в root/.
-    builder.follow_symlinks(false);
     // В пакет попадают только PKGINFO, POSTINST и дерево root/ — прочие файлы
     // рецепта (исходники, объектники) остаются за бортом.
-    builder
-        .append_path_with_name(&info_path, "PKGINFO")
+    pack_tree(&mut builder, dir, Path::new("PKGINFO"))
         .unwrap_or_else(|e| die(&format!("tar PKGINFO: {e}")));
     let postinst = dir.join("POSTINST");
     if postinst.is_file() {
-        builder
-            .append_path_with_name(&postinst, "POSTINST")
+        pack_tree(&mut builder, dir, Path::new("POSTINST"))
             .unwrap_or_else(|e| die(&format!("tar POSTINST: {e}")));
     }
-    builder
-        .append_dir_all("root", dir.join("root"))
+    pack_tree(&mut builder, dir, Path::new("root"))
         .unwrap_or_else(|e| die(&format!("tar root: {e}")));
     let enc = builder.into_inner().unwrap_or_else(|e| die(&format!("tar finish: {e}")));
     let mut w = enc.finish().unwrap_or_else(|e| die(&format!("gzip finish: {e}")));
@@ -283,13 +320,61 @@ fn cmd_build(dir: &Path, out: &Path) {
     println!("built: {} ({} {})", out.display(), info.name, info.version);
 }
 
+// Упаковка с фиксированными метаданными (mtime=0, uid/gid=0): одинаковый
+// набор файлов всегда даёт одинаковый .kpkg, поэтому CI может не переливать
+// неизменившиеся пакеты.
+fn pack_tree<W: Write>(builder: &mut tar::Builder<W>, base: &Path, rel: &Path) -> io::Result<()> {
+    let full = base.join(rel);
+    let md = fs::symlink_metadata(&full)?;
+    let mut header = tar::Header::new_gnu();
+    header.set_uid(0);
+    header.set_gid(0);
+    header.set_mtime(0);
+
+    if md.file_type().is_symlink() {
+        let target = fs::read_link(&full)?;
+        header.set_entry_type(tar::EntryType::Symlink);
+        header.set_size(0);
+        header.set_mode(0o777);
+        header.set_link_name(&target)?;
+        header.set_cksum();
+        builder.append_data(&mut header, rel, io::empty())?;
+    } else if md.is_dir() {
+        header.set_entry_type(tar::EntryType::Directory);
+        header.set_size(0);
+        header.set_mode(0o755);
+        header.set_cksum();
+        builder.append_data(&mut header, rel, io::empty())?;
+        let mut names: Vec<_> = fs::read_dir(&full)?
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name())
+            .collect();
+        names.sort();
+        for name in names {
+            pack_tree(builder, base, &rel.join(name))?;
+        }
+    } else if md.is_file() {
+        header.set_entry_type(tar::EntryType::Regular);
+        header.set_size(md.len());
+        header.set_mode(md.permissions().mode() & 0o7777);
+        header.set_cksum();
+        let mut f = fs::File::open(&full)?;
+        builder.append_data(&mut header, rel, &mut f)?;
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
+// Сбор записей(root/): каталоги записываются сами (для пустых каталогов),
+// порядок — предок перед потомками.
 fn collect_entries(base: &Path, rel: &Path, out: &mut Vec<(PathBuf, PathBuf)>) -> io::Result<()> {
     let full = base.join(rel);
     let md = fs::symlink_metadata(&full)?;
     if md.file_type().is_symlink() {
         out.push((rel.to_path_buf(), full));
     } else if md.is_dir() {
+        // record the directory itself, keep `full` for read_dir
+        out.push((rel.to_path_buf(), full.clone()));
         let mut names: Vec<_> = fs::read_dir(&full)?
             .filter_map(|e| e.ok())
             .map(|e| e.file_name())
@@ -304,28 +389,136 @@ fn collect_entries(base: &Path, rel: &Path, out: &mut Vec<(PathBuf, PathBuf)>) -
     Ok(())
 }
 
-fn install_tree(src_root: &Path, dest_root: &Path, files_out: &mut Vec<String>) -> io::Result<()> {
+// Кто владеет путём: все установленные пакеты, перечислившие его в .files.
+fn file_owners() -> HashMap<PathBuf, Vec<String>> {
+    let mut map: HashMap<PathBuf, Vec<String>> = HashMap::new();
+    let db = db_dir();
+    if let Ok(rd) = fs::read_dir(&db) {
+        for ent in rd.filter_map(|e| e.ok()) {
+            let p = ent.path();
+            if p.extension().and_then(|s| s.to_str()) != Some("files") {
+                continue;
+            }
+            let name = p
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .unwrap_or("")
+                .to_string();
+            if let Ok(text) = fs::read_to_string(&p) {
+                for line in text.lines() {
+                    let line = line.trim();
+                    if line.is_empty() {
+                        continue;
+                    }
+                    let rel = line.trim_start_matches('/');
+                    map.entry(root().join(rel)).or_default().push(name.clone());
+                }
+            }
+        }
+    }
+    map
+}
+
+// Установка дерева root/ -> dest_root.
+// Файлы пишутся во временный путь в том же каталоге и атомарно заменяются
+// через rename(); права применяются явно (set_permissions обходит umask,
+// SUID/SGID сохраняются). Конфликты с чужими пакетами проверяются заранее.
+fn install_tree(
+    src_root: &Path,
+    dest_root: &Path,
+    files_out: &mut Vec<String>,
+    owner: &HashMap<PathBuf, Vec<String>>,
+    pkg_name: &str,
+    force: bool,
+) -> Result<(), String> {
     let mut entries = Vec::new();
-    collect_entries(src_root, Path::new(""), &mut entries)?;
+    collect_entries(src_root, Path::new(""), &mut entries)
+        .map_err(|e| format!("обход root/: {e}"))?;
+
+    // Предпроверка конфликтов — до записи любого файла.
+    if !force {
+        for (rel, src) in &entries {
+            let md = fs::symlink_metadata(src).map_err(|e| format!("stat {}: {e}", src.display()))?;
+            if md.is_dir() {
+                continue;
+            }
+            let dest = dest_root.join(rel);
+            if !dest.symlink_metadata().is_ok() {
+                continue;
+            }
+            if let Some(owners) = owner.get(&dest) {
+                if owners.iter().any(|o| o != pkg_name) {
+                    return Err(format!(
+                        "конфликт файлов: {} принадлежит пакету {} (перезапись запрещена; --force)",
+                        rel.display(),
+                        owners.join(", ")
+                    ));
+                }
+            }
+        }
+    }
+
     for (rel, src) in entries {
         if !safe_rel(&rel) {
             continue;
         }
         let dest = dest_root.join(&rel);
-        if let Some(parent) = dest.parent() {
-            fs::create_dir_all(parent)?;
+        let md = fs::symlink_metadata(&src)
+            .map_err(|e| format!("stat {}: {e}", src.display()))?;
+
+        if md.is_dir() {
+            if !dest.exists() {
+                fs::create_dir_all(&dest)
+                    .map_err(|e| format!("mkdir {}: {e}", dest.display()))?;
+            }
+            fs::set_permissions(&dest, md.permissions())
+                .map_err(|e| format!("chmod {}: {e}", dest.display()))?;
+            files_out.push(format!("/{}", rel.display()));
+            continue;
         }
-        let md = fs::symlink_metadata(&src)?;
-        if md.file_type().is_symlink() {
-            let target = fs::read_link(&src)?;
-            let _ = fs::remove_file(&dest);
-            unixfs::symlink(&target, &dest)?;
+
+        // Временный файл в том же каталоге (тот же fs => атомарный rename).
+        let mut tmp_os = dest.as_os_str().to_os_string();
+        tmp_os.push(".kpptmp");
+        let temp_path = PathBuf::from(tmp_os);
+        let is_symlink = md.file_type().is_symlink();
+        if is_symlink {
+            let target =
+                fs::read_link(&src).map_err(|e| format!("readlink {}: {e}", src.display()))?;
+            let _ = fs::remove_file(&temp_path);
+            unixfs::symlink(&target, &temp_path)
+                .map_err(|e| format!("symlink {}: {e}", temp_path.display()))?;
         } else {
-            fs::copy(&src, &dest)?;
+            fs::copy(&src, &temp_path)
+                .map_err(|e| format!("copy {}: {e}", src.display()))?;
+            fs::set_permissions(&temp_path, md.permissions())
+                .map_err(|e| format!("chmod {}: {e}", temp_path.display()))?;
         }
+        let _ = fs::remove_file(&dest);
+        fs::rename(&temp_path, &dest)
+            .map_err(|e| format!("rename {}: {e}", dest.display()))?;
         files_out.push(format!("/{}", rel.display()));
     }
     Ok(())
+}
+
+// Удаление файла/каталога, если он не принадлежит другому пакету.
+fn remove_if_unowned(target: &Path, pkg_name: &str, owner: &HashMap<PathBuf, Vec<String>>) {
+    if let Some(owners) = owner.get(target) {
+        if owners.iter().any(|o| o != pkg_name) {
+            return;
+        }
+    }
+    let md = match fs::symlink_metadata(target) {
+        Ok(md) => md,
+        Err(_) => return,
+    };
+    if md.is_dir() {
+        // remove_dir удалит только пустой каталог — это безопасно.
+        let _ = fs::remove_dir(target);
+    } else {
+        let _ = fs::remove_file(target);
+    }
 }
 
 fn remove_pkg_files(name: &str) -> bool {
@@ -333,6 +526,9 @@ fn remove_pkg_files(name: &str) -> bool {
     let meta = db.join(format!("{name}.meta"));
     let files = db.join(format!("{name}.files"));
     let installed = meta.exists() || files.exists();
+    let owner = file_owners();
+
+    let mut dirs: Vec<PathBuf> = Vec::new();
     if let Ok(text) = fs::read_to_string(&files) {
         for line in text.lines() {
             let line = line.trim();
@@ -341,9 +537,27 @@ fn remove_pkg_files(name: &str) -> bool {
             }
             let rel = line.trim_start_matches('/');
             let target = root().join(rel);
-            let _ = fs::remove_file(target);
+            if let Some(owners) = owner.get(&target) {
+                if owners.iter().any(|o| o != name) {
+                    continue; // файл нужен другому пакету — не трогаем
+                }
+            }
+            let is_dir = fs::symlink_metadata(&target)
+                .map(|md| md.is_dir())
+                .unwrap_or(false);
+            if is_dir {
+                dirs.push(target);
+            } else {
+                let _ = fs::remove_file(target);
+            }
         }
     }
+    // Пустые каталоги удаляем от глубоких к корню.
+    dirs.sort_by_key(|p| std::cmp::Reverse(p.components().count()));
+    for d in dirs {
+        let _ = fs::remove_dir(d);
+    }
+
     let _ = fs::remove_file(meta);
     let _ = fs::remove_file(files);
     let _ = fs::remove_file(db.join(format!("{name}.postinst")));
@@ -354,20 +568,100 @@ fn is_installed(name: &str) -> bool {
     db_dir().join(format!("{name}.meta")).is_file()
 }
 
+fn get_installed_version(name: &str) -> Option<String> {
+    let meta_path = db_dir().join(format!("{}.meta", name));
+    let content = fs::read_to_string(&meta_path).ok()?;
+    let info = parse_pkginfo(&content);
+    if info.version.is_empty() {
+        None
+    } else {
+        Some(info.version)
+    }
+}
+
+// Пакет считается актуальным, если установлена версия >= доступной.
+fn is_package_current(name: &str, available_version: &str) -> bool {
+    match get_installed_version(name) {
+        Some(v) => compare_versions(&v, available_version) >= 0,
+        None => false,
+    }
+}
+
+// Пакеты, зависящие от name (кроме него самого).
+fn reverse_dependents(name: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let db = db_dir();
+    if let Ok(rd) = fs::read_dir(&db) {
+        for ent in rd.filter_map(|e| e.ok()) {
+            let p = ent.path();
+            if p.extension().and_then(|s| s.to_str()) != Some("meta") {
+                continue;
+            }
+            if let Ok(text) = fs::read_to_string(&p) {
+                let info = parse_pkginfo(&text);
+                if info.name != name && info.deps.iter().any(|d| d == name) {
+                    out.push(info.name);
+                }
+            }
+        }
+    }
+    out
+}
+
+fn list_installed_names() -> Vec<String> {
+    let mut out = Vec::new();
+    let db = db_dir();
+    if let Ok(rd) = fs::read_dir(&db) {
+        for ent in rd.filter_map(|e| e.ok()) {
+            let p = ent.path();
+            if p.extension().and_then(|s| s.to_str()) == Some("meta") {
+                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) {
+                    out.push(stem.to_string());
+                }
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+// Сравнение версий: числовые части сравниваются численно, остальное — строкой.
+fn compare_versions(a: &str, b: &str) -> i32 {
+    let a_parts: Vec<&str> = a.split('.').collect();
+    let b_parts: Vec<&str> = b.split('.').collect();
+    let max_len = std::cmp::max(a_parts.len(), b_parts.len());
+    for i in 0..max_len {
+        let a_part = a_parts.get(i).unwrap_or(&"0");
+        let b_part = b_parts.get(i).unwrap_or(&"0");
+        if let (Ok(ai), Ok(bi)) = (a_part.parse::<i64>(), b_part.parse::<i64>()) {
+            match ai.cmp(&bi) {
+                std::cmp::Ordering::Less => return -1,
+                std::cmp::Ordering::Greater => return 1,
+                std::cmp::Ordering::Equal => continue,
+            }
+        } else {
+            match a_part.cmp(b_part) {
+                std::cmp::Ordering::Less => return -1,
+                std::cmp::Ordering::Greater => return 1,
+                std::cmp::Ordering::Equal => continue,
+            }
+        }
+    }
+    0
+}
+
 // Установка пакета из файла. Ошибки возвращаются строкой.
-fn install_package(file: &Path) -> Result<(), String> {
+fn install_package(file: &Path, force: bool) -> Result<(), String> {
     if !file.is_file() {
         return Err("файл пакета не найден".to_string());
     }
     let tmp = make_temp();
-    fs::create_dir_all(&tmp).map_err(|e| format!("temp: {e}"))?;
-
-    let res = install_from_dir(file, &tmp);
+    let res = install_from_dir(file, &tmp, force);
     let _ = fs::remove_dir_all(&tmp);
     res
 }
 
-fn install_from_dir(file: &Path, tmp: &Path) -> Result<(), String> {
+fn install_from_dir(file: &Path, tmp: &Path, force: bool) -> Result<(), String> {
     let f = fs::File::open(file).map_err(|e| format!("open: {e}"))?;
     let gz = flate2::read::GzDecoder::new(BufReader::new(f));
     let mut ar = tar::Archive::new(gz);
@@ -396,21 +690,44 @@ fn install_from_dir(file: &Path, tmp: &Path) -> Result<(), String> {
     if info.name.is_empty() {
         return Err("PKGINFO: нет name".to_string());
     }
+    // Валидация имени — до любых операций с путями БД и удалением файлов.
+    validate_pkg_name(&info.name).map_err(|e| format!("PKGINFO: {e}"))?;
     let src_root = base.join("root");
     if !src_root.is_dir() {
         return Err("в пакете нет root/".to_string());
     }
 
-    // если пакет уже стоит — снимаем старую версию
-    let _ = remove_pkg_files(&info.name);
-
-    let dest_root = root();
-    let mut files_out = Vec::new();
-    install_tree(&src_root, &dest_root, &mut files_out)
-        .map_err(|e| format!("установка файлов: {e}"))?;
-
     let db = db_dir();
     fs::create_dir_all(&db).map_err(|e| format!("создать базу {}: {e}", db.display()))?;
+
+    let owner = file_owners();
+    let old_files: Vec<String> = fs::read_to_string(db.join(format!("{}.files", info.name)))
+        .map(|t| {
+            t.lines()
+                .map(|l| l.trim().to_string())
+                .filter(|l| !l.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+
+    // 1. Устанавливаем все новые файлы атомарно. Старую версию НЕ снимаем.
+    let dest_root = root();
+    let mut files_out = Vec::new();
+    install_tree(&src_root, &dest_root, &mut files_out, &owner, &info.name, force)
+        .map_err(|e| format!("установка файлов: {e}"))?;
+
+    // 2. Все новые файлы на месте — удаляем остаток старой версии.
+    let new_set: HashSet<String> = files_out.iter().cloned().collect();
+    for old in &old_files {
+        if new_set.contains(old) {
+            continue;
+        }
+        let rel = old.trim_start_matches('/');
+        let target = dest_root.join(rel);
+        remove_if_unowned(&target, &info.name, &owner);
+    }
+
+    // 3. Фиксируем метаданные.
     let mut meta = format!(
         "name={}\nversion={}\ndesc={}\n",
         info.name, info.version, info.desc
@@ -440,7 +757,6 @@ fn install_from_dir(file: &Path, tmp: &Path) -> Result<(), String> {
         fs::copy(&postinst_src, &postinst)
             .map_err(|e| format!("POSTINST сохранить: {e}"))?;
         {
-            use std::os::unix::fs::PermissionsExt;
             let _ = fs::set_permissions(&postinst, fs::Permissions::from_mode(0o755));
         }
         println!("postinst: {}", postinst.display());
@@ -452,23 +768,34 @@ fn install_from_dir(file: &Path, tmp: &Path) -> Result<(), String> {
             .status()
             .map_err(|e| format!("POSTINST запуск: {e}"))?;
         if !status.success() {
-            eprintln!(
-                "kppm: предупреждение: POSTINST {} завершился с кодом {:?}",
-                info.name, status.code()
-            );
+            return Err(format!(
+                "POSTINST {} завершился с кодом {:?}",
+                info.name,
+                status.code()
+            ));
         }
     }
 
     Ok(())
 }
 
-fn cmd_install(file: &Path) {
-    if let Err(e) = install_package(file) {
+fn cmd_install(file: &Path, force: bool) {
+    if let Err(e) = install_package(file, force) {
         die(&e);
     }
 }
 
 fn cmd_remove(name: &str) {
+    if let Err(e) = validate_pkg_name(name) {
+        die(&e);
+    }
+    let dependents = reverse_dependents(name);
+    if !dependents.is_empty() {
+        die(&format!(
+            "нельзя удалить '{name}': от него зависят {} (сначала удалите их)",
+            dependents.join(", ")
+        ));
+    }
     if !remove_pkg_files(name) {
         die(&format!("пакет '{name}' не установлен"));
     }
@@ -540,6 +867,54 @@ fn cmd_search(query: Option<&str>) {
     }
 }
 
+// Возвращает URL для файла с тем же каталогом, что и `url`,
+// но с именем `name` (например, INDEX -> INDEX.sig).
+fn index_sibling_url(url: &str, name: &str) -> Option<String> {
+    if !url.ends_with("INDEX") {
+        return None;
+    }
+    let base = &url[..url.len() - "INDEX".len()];
+    Some(format!("{}{}", base, name))
+}
+
+// Проверяет подпись ssh-keygen (namespace = INDEX_SIGN_NAMESPACE)
+// для файла index_path, используя sig_path и pub_path.
+fn verify_index_signature_at(
+    index_path: &Path,
+    sig_path: &Path,
+    pub_path: &Path,
+) -> Result<(), String> {
+    let pub_content =
+        fs::read_to_string(pub_path).map_err(|e| format!("read {}: {e}", pub_path.display()))?;
+    let identity = pub_content
+        .lines()
+        .next()
+        .and_then(|l| l.split_whitespace().last())
+        .ok_or_else(|| "не удалось определить identity в INDEX.pub".to_string())?
+        .to_string();
+    let output = Command::new("ssh-keygen")
+        .args([
+            "-Y",
+            "verify",
+            "-f",
+            pub_path.to_str().unwrap_or(""),
+            "-I",
+            &identity,
+            "-n",
+            INDEX_SIGN_NAMESPACE,
+            "-s",
+            sig_path.to_str().unwrap_or(""),
+            index_path.to_str().unwrap_or(""),
+        ])
+        .output()
+        .map_err(|e| format!("ssh-keygen: {e}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("подпись INDEX неверна: {}", stderr.trim()));
+    }
+    Ok(())
+}
+
 // ---------------------------------------------------------------------------
 fn cmd_sync() {
     let db = db_dir();
@@ -553,14 +928,32 @@ fn cmd_sync() {
 
     for url in index_urls() {
         let tmp = make_temp();
-        match fetch(&url, &tmp) {
-            Ok(()) => match fs::read_to_string(&tmp) {
+        let tmp_file = tmp.join("INDEX");
+        match fetch(&url, &tmp_file) {
+            Ok(()) => match fs::read_to_string(&tmp_file) {
                 Ok(text) => {
+                    // Попытка загрузить подпись и публичный ключ из того же
+                    // каталога, что и INDEX.
+                    let sig_path = tmp.join("INDEX.sig");
+                    let pub_path = tmp.join("INDEX.pub");
+                    if let Some(sig_url) = index_sibling_url(&url, "INDEX.sig") {
+                        let _ = fetch(&sig_url, &sig_path);
+                    }
+                    if let Some(pub_url) = index_sibling_url(&url, "INDEX.pub") {
+                        let _ = fetch(&pub_url, &pub_path);
+                    }
+                    if sig_path.is_file() && pub_path.is_file() {
+                        if let Err(e) = verify_index_signature_at(&tmp_file, &sig_path, &pub_path) {
+                            let _ = fs::remove_dir_all(&tmp);
+                            die(&format!("{url}: {e}"));
+                        }
+                    }
                     let entries = parse_index(&text);
                     if entries.is_empty() {
                         eprintln!("kppm: {url}: INDEX пуст или не распознан");
                     } else {
                         ok_repos += 1;
+                        let entries_len = entries.len();
                         for entry in entries {
                             // поздние репозитории перекрывают ранние
                             if let Some(pos) = merged.iter().position(|p| p.name == entry.name) {
@@ -570,14 +963,14 @@ fn cmd_sync() {
                                 merged.push(entry);
                             }
                         }
-                        println!("sync: {} — {} package(s)", url, merged.len());
+                        println!("sync: {} — {} package(s)", url, entries_len);
                     }
                 }
                 Err(e) => eprintln!("kppm: {url}: {e}"),
             },
             Err(e) => eprintln!("kppm: не удалось скачать {url}: {e}"),
         }
-        let _ = fs::remove_file(&tmp);
+        let _ = fs::remove_dir_all(&tmp);
     }
 
     if ok_repos == 0 {
@@ -623,11 +1016,6 @@ impl<'a> Resolver<'a> {
             );
             return Ok(());
         }
-        if is_installed(name) {
-            println!("already installed: {name}");
-            self.done.push(name.to_string());
-            return Ok(());
-        }
         let entry = self
             .index
             .iter()
@@ -636,6 +1024,12 @@ impl<'a> Resolver<'a> {
             .ok_or_else(|| format!("пакет '{name}' не найден в INDEX (нужен kppm sync?)"))?;
         if entry.url.is_empty() {
             return Err(format!("у пакета '{name}' нет url в INDEX"));
+        }
+        // Уже установлен и не устарел — пропускаем (иначе будет апгрейд).
+        if is_package_current(name, &entry.version) {
+            println!("already installed: {name}");
+            self.done.push(name.to_string());
+            return Ok(());
         }
 
         self.stack.push(name.to_string());
@@ -650,7 +1044,65 @@ impl<'a> Resolver<'a> {
     }
 }
 
-fn cmd_get(name: &str) {
+// Двухфазная установка: сначала скачать и проверить ВСЕ пакеты,
+// затем установить.sha256 обязателен,除非 allow_unverified.
+fn fetch_verify_install(
+    entries: &[PkgInfo],
+    force: bool,
+    allow_unverified: bool,
+) -> Result<(), String> {
+    let tmp = make_temp();
+    let mut downloaded: Vec<(PkgInfo, PathBuf)> = Vec::new();
+
+    // Фаза 1: скачивание + проверка контрольных сумм.
+    for entry in entries {
+        if entry.url.is_empty() {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(format!("у пакета '{}' нет url в INDEX", entry.name));
+        }
+        if entry.sha256.is_empty() && !allow_unverified {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(format!(
+                "у пакета '{}' нет sha256 в INDEX (или используйте --allow-unverified)",
+                entry.name
+            ));
+        }
+        println!("fetch: {} {} ({})", entry.name, entry.version, entry.url);
+        let dest = tmp.join(format!("{}.kpkg", entry.name));
+        if let Err(e) = fetch(&entry.url, &dest) {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(format!("{}: {}", entry.name, e));
+        }
+        if !entry.sha256.is_empty() {
+            let got = sha256_file(&dest)?;
+            if got != entry.sha256.to_lowercase() {
+                let _ = fs::remove_dir_all(&tmp);
+                return Err(format!(
+                    "sha256 не совпал для {}: ожидался {}, получен {}",
+                    entry.name, entry.sha256, got
+                ));
+            }
+        }
+        downloaded.push((entry.clone(), dest));
+    }
+
+    // Фаза 2: установка (только если всё скачано и проверено).
+    let mut failed = Vec::new();
+    for (entry, path) in &downloaded {
+        if let Err(e) = install_package(path, force) {
+            eprintln!("kppm: {}: {e}", entry.name);
+            failed.push(entry.name.clone());
+        }
+    }
+    let _ = fs::remove_dir_all(&tmp);
+    if failed.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("не установлены: {}", failed.join(", ")))
+    }
+}
+
+fn cmd_get(name: &str, force: bool, allow_unverified: bool) {
     let index_path = db_dir().join("INDEX");
     let text = fs::read_to_string(&index_path).unwrap_or_else(|_| {
         die(&format!(
@@ -675,30 +1127,55 @@ fn cmd_get(name: &str) {
         return;
     }
 
-    for entry in &resolver.order {
-        println!("fetch: {} {} ({})", entry.name, entry.version, entry.url);
-        let tmp = make_temp();
-        let file = tmp.with_extension("kpkg");
-        let result = (|| -> Result<(), String> {
-            fetch(&entry.url, &file)?;
-            if !entry.sha256.is_empty() {
-                let got = sha256_file(&file)?;
-                if got != entry.sha256.to_lowercase() {
-                    return Err(format!(
-                        "sha256 не совпал для {}: ожидался {}, получен {}",
-                        entry.name, entry.sha256, got
-                    ));
-                }
+    if let Err(e) = fetch_verify_install(&resolver.order, force, allow_unverified) {
+        die(&e);
+    }
+    println!("done: {} package(s)", resolver.order.len());
+}
+
+// Апгрейд устаревших пакетов: без имён — все установленные, с именами — только их.
+fn cmd_upgrade(names: &[String], allow_unverified: bool) {
+    let index_path = db_dir().join("INDEX");
+    let text = fs::read_to_string(&index_path).unwrap_or_else(|_| {
+        die(&format!(
+            "нет {}; выполните 'kppm sync'",
+            index_path.display()
+        ))
+    });
+    let index = parse_index(&text);
+
+    let installed = if names.is_empty() {
+        list_installed_names()
+    } else {
+        names.to_vec()
+    };
+
+    let mut targets: Vec<PkgInfo> = Vec::new();
+    for iname in &installed {
+        if !is_installed(iname) {
+            continue;
+        }
+        if let Some(entry) = index.iter().find(|p| p.name == *iname) {
+            if !is_package_current(iname, &entry.version) {
+                println!(
+                    "upgrade: {} {} -> {}",
+                    iname,
+                    get_installed_version(iname).unwrap_or_default(),
+                    entry.version
+                );
+                targets.push(entry.clone());
             }
-            install_package(&file)
-        })();
-        let _ = fs::remove_file(&file);
-        if let Err(e) = result {
-            die(&format!("{}: {}", entry.name, e));
         }
     }
 
-    println!("done: {} package(s)", resolver.order.len());
+    if targets.is_empty() {
+        println!("nothing to upgrade");
+        return;
+    }
+    if let Err(e) = fetch_verify_install(&targets, false, allow_unverified) {
+        die(&e);
+    }
+    println!("upgraded: {} package(s)", targets.len());
 }
 
 // ---------------------------------------------------------------------------
@@ -708,43 +1185,57 @@ fn main() {
         usage();
         exit(2);
     }
-    match args[1].as_str() {
+    let cmd = args[1].as_str();
+    let rest = &args[2..];
+    let force = rest.iter().any(|a| a == "--force");
+    let allow_unverified = rest.iter().any(|a| a == "--allow-unverified");
+    let positional: Vec<&str> = rest
+        .iter()
+        .filter(|a| !a.starts_with('-'))
+        .map(|s| s.as_str())
+        .collect();
+
+    match cmd {
         "build" => {
-            if args.len() != 4 {
+            if positional.len() != 2 {
                 usage();
                 exit(2);
             }
-            cmd_build(Path::new(&args[2]), Path::new(&args[3]));
+            cmd_build(Path::new(positional[0]), Path::new(positional[1]));
         }
         "install" => {
-            if args.len() != 3 {
+            if positional.len() != 1 {
                 usage();
                 exit(2);
             }
-            cmd_install(Path::new(&args[2]));
+            cmd_install(Path::new(positional[0]), force);
         }
         "remove" => {
-            if args.len() != 3 {
+            if positional.len() != 1 {
                 usage();
                 exit(2);
             }
-            cmd_remove(&args[2]);
+            cmd_remove(positional[0]);
         }
         "list" => cmd_list(),
         "search" => {
-            if args.len() > 3 {
+            if positional.len() > 1 {
                 usage();
                 exit(2);
             }
-            cmd_search(args.get(2).map(|s| s.as_str()));
+            cmd_search(positional.first().copied());
         }
         "sync" => cmd_sync(),
         "get" => {
-            if args.len() != 3 {
+            if positional.len() != 1 {
                 usage();
                 exit(2);
             }
-            cmd_get(&args[2]);
+            cmd_get(positional[0], force, allow_unverified);
+        }
+        "upgrade" => {
+            let owned: Vec<String> = positional.iter().map(|s| s.to_string()).collect();
+            cmd_upgrade(&owned, allow_unverified);
         }
         "-h" | "--help" | "help" => usage(),
         "-V" | "--version" => println!("kppm {VERSION}"),
