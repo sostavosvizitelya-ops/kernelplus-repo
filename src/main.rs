@@ -60,9 +60,6 @@ fn repos_file() -> PathBuf {
     root().join("etc/kppm/repos")
 }
 
-// Namespace for ssh-keygen -Y signatures of INDEX.
-const INDEX_SIGN_NAMESPACE: &str = "kppm";
-
 #[derive(Clone, Default)]
 struct PkgInfo {
     name: String,
@@ -867,54 +864,6 @@ fn cmd_search(query: Option<&str>) {
     }
 }
 
-// Возвращает URL для файла с тем же каталогом, что и `url`,
-// но с именем `name` (например, INDEX -> INDEX.sig).
-fn index_sibling_url(url: &str, name: &str) -> Option<String> {
-    if !url.ends_with("INDEX") {
-        return None;
-    }
-    let base = &url[..url.len() - "INDEX".len()];
-    Some(format!("{}{}", base, name))
-}
-
-// Проверяет подпись ssh-keygen (namespace = INDEX_SIGN_NAMESPACE)
-// для файла index_path, используя sig_path и pub_path.
-fn verify_index_signature_at(
-    index_path: &Path,
-    sig_path: &Path,
-    pub_path: &Path,
-) -> Result<(), String> {
-    let pub_content =
-        fs::read_to_string(pub_path).map_err(|e| format!("read {}: {e}", pub_path.display()))?;
-    let identity = pub_content
-        .lines()
-        .next()
-        .and_then(|l| l.split_whitespace().last())
-        .ok_or_else(|| "не удалось определить identity в INDEX.pub".to_string())?
-        .to_string();
-    let output = Command::new("ssh-keygen")
-        .args([
-            "-Y",
-            "verify",
-            "-f",
-            pub_path.to_str().unwrap_or(""),
-            "-I",
-            &identity,
-            "-n",
-            INDEX_SIGN_NAMESPACE,
-            "-s",
-            sig_path.to_str().unwrap_or(""),
-            index_path.to_str().unwrap_or(""),
-        ])
-        .output()
-        .map_err(|e| format!("ssh-keygen: {e}"))?;
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("подпись INDEX неверна: {}", stderr.trim()));
-    }
-    Ok(())
-}
-
 // ---------------------------------------------------------------------------
 fn cmd_sync() {
     let db = db_dir();
@@ -932,22 +881,6 @@ fn cmd_sync() {
         match fetch(&url, &tmp_file) {
             Ok(()) => match fs::read_to_string(&tmp_file) {
                 Ok(text) => {
-                    // Попытка загрузить подпись и публичный ключ из того же
-                    // каталога, что и INDEX.
-                    let sig_path = tmp.join("INDEX.sig");
-                    let pub_path = tmp.join("INDEX.pub");
-                    if let Some(sig_url) = index_sibling_url(&url, "INDEX.sig") {
-                        let _ = fetch(&sig_url, &sig_path);
-                    }
-                    if let Some(pub_url) = index_sibling_url(&url, "INDEX.pub") {
-                        let _ = fetch(&pub_url, &pub_path);
-                    }
-                    if sig_path.is_file() && pub_path.is_file() {
-                        if let Err(e) = verify_index_signature_at(&tmp_file, &sig_path, &pub_path) {
-                            let _ = fs::remove_dir_all(&tmp);
-                            die(&format!("{url}: {e}"));
-                        }
-                    }
                     let entries = parse_index(&text);
                     if entries.is_empty() {
                         eprintln!("kppm: {url}: INDEX пуст или не распознан");
@@ -1045,7 +978,7 @@ impl<'a> Resolver<'a> {
 }
 
 // Двухфазная установка: сначала скачать и проверить ВСЕ пакеты,
-// затем установить.sha256 обязателен,除非 allow_unverified.
+// затем установить; sha256 обязателен, если не используется --allow-unverified.
 fn fetch_verify_install(
     entries: &[PkgInfo],
     force: bool,
