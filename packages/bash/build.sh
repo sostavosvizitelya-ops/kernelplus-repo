@@ -24,5 +24,4 @@ cd ../..
 mkdir -p root/bin
 install -m 0755 "$BUILD/$SRC/bash" root/bin/bash
 strip root/bin/bash 2>/dev/null || true
-ln -sf bash root/bin/sh
 rm -rf "$BUILD"
