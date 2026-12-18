@@ -81,7 +81,7 @@ fn parse_deps(v: &str) -> Vec<String> {
     out
 }
 
-// Имя пакета должно быть безопасным сегментом пути: только [A-Za-z0-9._-],
+// Имя пакета должно быть безопасным сегментом пути: только [A-Za-z0-9._+-],
 // без '/', '..', ведущей точки и пустое. Проверяется до обращения к путям БД.
 fn validate_pkg_name(name: &str) -> Result<(), String> {
     if name.is_empty() {
@@ -95,7 +95,7 @@ fn validate_pkg_name(name: &str) -> Result<(), String> {
     }
     if !name
         .chars()
-        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.' || c == '-')
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '.' || c == '-' || c == '+')
     {
         return Err("имя пакета содержит недопустимые символы".to_string());
     }
