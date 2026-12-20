@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KernelPlus a.27.1 — минималистичный классический Linux</title>
+  <meta name="description" content="KernelPlus — минималистичный классический Linux с BusyBox, статическим Rust-окружением, TUI-установщиком и собственным пакетным менеджером kppm. Текущая версия — a.27.1 (A-Alpha).">
+  <meta property="og:title" content="KernelPlus a.27.1">
+  <meta property="og:description" content="Минималистичный классический Linux: BusyBox 1.38, Linux 7.3.7, ext4/btrfs, kppm и TUI-установщик.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Перейти к содержимому</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="KernelPlus — на главную">
+        <span class="brand-mark" aria-hidden="true">K+</span>
+        <span class="brand-name">KernelPlus</span>
+      </a>
+      <nav class="nav-links" id="nav-links" aria-label="Основная навигация">
+        <a href="#features">Возможности</a>
+        <a href="#install">Установка</a>
+        <a href="#packages">Пакеты</a>
+        <a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> A-Alpha · релиз a.27.1</p>
+          <h1>Минималистичный<br><span class="grad">классический Linux</span></h1>
+          <p class="lead">
+            KernelPlus — простая и предсказуемая система без лишних слоёв.
+            Ядро Linux 7.3.7, статический BusyBox 1.38, TUI-установщик на Rust
+            и собственный пакетный менеджер <code>kppm</code>.
+          </p>
+
+          <div class="cta">
+            <a class="btn btn-primary" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.1/kernelplus-a.27.1-x86_64.iso" download>
+              <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/>
+              </svg>
+              Скачать a.27.1
+              <span class="btn-meta">ISO · 90 МБ</span>
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo" target="_blank" rel="noopener">
+              Исходники и пакеты ↗
+            </a>
+          </div>
+
+          <ul class="hero-facts">
+            <li><strong>x86_64</strong> BIOS + UEFI</li>
+            <li><strong>SHA-256</strong> <a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.1/kernelplus-a.27.1-x86_64.iso.sha256" download>контрольная сумма</a></li>
+            <li><strong>Вход</strong> root / root, user / user</li>
+          </ul>
+        </div>
+
+        <div class="terminal" role="img" aria-label="Пример работы в консоли KernelPlus">
+          <div class="terminal-bar">
+            <span class="t-dot red"></span><span class="t-dot yellow"></span><span class="t-dot green"></span>
+            <span class="terminal-title">kernelplus — tty1</span>
+          </div>
+          <pre class="terminal-body"><span class="t-dim">KernelPlus (/dev/tty1) — Kernel 7.3.7</span>
+<span class="t-dim">---------------------------------------------</span>
+<span class="t-dim"> Вход по умолчанию: root / root или user / user</span>
+
+<span class="t-green">kernelplus login:</span> root
+<span class="t-green">Password:</span>
+
+<span class="t-cyan">root@kernelplus</span>:<span class="t-blue">~</span># kfetch
+<span class="t-green">KernelPlus</span> a.27.1 <span class="t-dim">(A-Alpha)</span>
+<span class="t-dim">OS:</span>      KernelPlus a.27.1
+<span class="t-dim">Kernel:</span>  Linux 7.3.7 x86_64
+<span class="t-dim">Shell:</span>   BusyBox ash 1.38
+<span class="t-dim">FS:</span>      ext4 / btrfs
+<span class="t-dim">Pkg:</span>     kppm 1.3.0
+
+<span class="t-cyan">root@kernelplus</span>:<span class="t-blue">~</span># kppm sync &amp;&amp; kppm get mc
+<span class="t-dim">Синхронизация INDEX…</span>
+<span class="t-green">Установлено 3 пакета: mc, musl, ncurses-libs</span>
+
+<span class="t-cyan">root@kernelplus</span>:<span class="t-blue">~</span># <span class="cursor">█</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="Ключевые характеристики">
+      <div class="wrap strip-grid">
+        <div class="strip-item"><span class="strip-value">7.3.7</span><span class="strip-label">ядро Linux</span></div>
+        <div class="strip-item"><span class="strip-value">1.38</span><span class="strip-label">BusyBox, без PAM</span></div>
+        <div class="strip-item"><span class="strip-value">1.3.0</span><span class="strip-label">kppm · 400+ пакетов</span></div>
+        <div class="strip-item"><span class="strip-value">ext4 / btrfs</span><span class="strip-label">на выбор установщика</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Возможности</p>
+          <h2>Всё нужное — ничего лишнего</h2>
+          <p class="section-sub">KernelPlus собирается из простых и понятных компонентов: статического BusyBox, статических Rust-утилит и ядра Linux с поддержкой btrfs.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⌨</div>
+            <h3>TUI-установщик</h3>
+            <p>Пошаговая установка в терминале: выбор диска, файловой системы, имени хоста и пользователей. Разметка MBR, загрузчик extlinux.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">◈</div>
+            <h3>ext4 или btrfs</h3>
+            <p>Файловая система выбирается при установке. btrfs встроен прямо в ядро (<code>CONFIG_BTRFS_FS=y</code>), <code>rootfstype=</code> прописывается в загрузчик и <code>fstab</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">▣</div>
+            <h3>Пакетный менеджер kppm</h3>
+            <p>Статический бинарник на Rust: <code>install</code>, <code>remove</code>, <code>search</code>, <code>sync</code>, <code>get</code>, <code>upgrade</code>. Разрешение зависимостей, проверка SHA-256, <code>POSTINST</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⇄</div>
+            <h3>Сеть из коробки</h3>
+            <p>Проводной интерфейс поднимается автоматически: DHCP, маршрут и <code>/etc/resolv.conf</code> настраиваются при загрузке. Ручной запуск — <code>kplus-net</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">⚙</div>
+            <h3>BusyBox без PAM</h3>
+            <p>Классический <code>getty</code> и <code>login</code>, SHA-512 пароли, консоль на <code>tty1</code> и <code>ttyS0</code>, кириллический шрифт в VGA-консоли.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">✦</div>
+            <h3>Статический стек</h3>
+            <p>Системные утилиты и установщик собраны под <code>x86_64-unknown-linux-musl</code>. Никаких динамических зависимостей у базовых инструментов.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="install">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Быстрый старт</p>
+          <h2>Запуск и установка</h2>
+          <p class="section-sub">Образ гибридный: загружается и на BIOS, и на UEFI. В Live-режиме доступен весь набор утилит и установщик <code>kplus-install</code>.</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">01</span>
+            <h3>Скачайте образ</h3>
+            <p>Получите <code>kernelplus-a.27.1-x86_64.iso</code> и при желании сверьте контрольную сумму:</p>
+            <div class="code">
+              <pre><code>sha256sum -c kernelplus-a.27.1-x86_64.iso.sha256</code></pre>
+              <button class="copy" type="button" aria-label="Скопировать команду">Копировать</button>
+            </div>
+          </div>
+
+          <div class="step">
+            <span class="step-num">02</span>
+            <h3>Запишите на USB или запустите в QEMU</h3>
+            <div class="code">
+              <pre><code>sudo dd if=kernelplus-a.27.1-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
+              <button class="copy" type="button" aria-label="Скопировать команду">Копировать</button>
+            </div>
+            <div class="code">
+              <pre><code>qemu-system-x86_64 -machine pc -m 1G -cdrom kernelplus-a.27.1-x86_64.iso</code></pre>
+              <button class="copy" type="button" aria-label="Скопировать команду">Копировать</button>
+            </div>
+          </div>
+
+          <div class="step">
+            <span class="step-num">03</span>
+            <h3>Войдите и установите систему</h3>
+            <p>В Live-режиме войдите как <code>root / root</code> или <code>user / user</code> и запустите установщик. Он создаст раздел, скопирует систему и настроит extlinux.</p>
+            <div class="code">
+              <pre><code>kplus-install</code></pre>
+              <button class="copy" type="button" aria-label="Скопировать команду">Копировать</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>Требования:</strong> x86_64, не менее 1 ГБ ОЗУ для Live-режима и около 512 МБ на диске для установки.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="packages">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Пакеты</p>
+          <h2>Репозиторий kppm</h2>
+          <p class="section-sub">Более 400 пакетов в формате <code>.kpkg</code>: окружения, редакторы, инструменты разработки, X11/Wayland и Xfce. <code>INDEX</code> и рецепты — в основной ветке репозитория, бинарные пакеты — в GitHub Releases.</p>
+        </div>
+
+        <div class="pkg-grid">
+          <div class="code code-large">
+            <pre><code>kppm sync                # обновить INDEX репозитория
+kppm search editor       # поиск пакетов по имени и описанию
+kppm get mc              # установить пакет со всеми зависимостями
+kppm install ./app.kpkg  # установить локальный файл
+kppm upgrade             # обновить систему
+kppm list                # список установленных пакетов</code></pre>
+            <button class="copy" type="button" aria-label="Скопировать команды">Копировать</button>
+          </div>
+          <ul class="checks">
+            <li>Разрешение зависимостей и порядок установки</li>
+            <li>Проверка SHA-256 каждого пакета</li>
+            <li>Автоматический <code>sync</code> при отсутствии <code>INDEX</code></li>
+            <li>Скрипты <code>POSTINST</code> после распаковки</li>
+            <li>Пакеты из Alpine Linux (musl) и собственные рецепты</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="download" id="download">
+      <div class="wrap download-inner">
+        <div>
+          <p class="kicker">Загрузка</p>
+          <h2>KernelPlus a.27.1</h2>
+          <p class="section-sub">A-Alpha · ядро Linux 7.3.7 · x86_64 · BIOS + UEFI · ISO ≈ 90 МБ</p>
+        </div>
+        <div class="download-actions">
+          <a class="btn btn-primary" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.1/kernelplus-a.27.1-x86_64.iso" download>
+            <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/>
+            </svg>
+            Скачать ISO
+            <span class="btn-meta">90 МБ</span>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/tag/a.27.1" target="_blank" rel="noopener">
+            Заметки о релизе ↗
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">K+</span>
+        <span class="brand-name">KernelPlus</span>
+      </div>
+      <p class="footer-meta">
+        Версия <strong>a.27.1</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha,
+        <code>27</code> — год, <code>1</code> — релиз в году.
+      </p>
+      <div class="footer-links">
+        <a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases" target="_blank" rel="noopener">Релизы</a>
+        <a href="#top">Наверх ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
