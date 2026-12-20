@@ -1,5 +1,5 @@
 #!/bin/sh
-# Сборка статического bash для KernelPlus.
+# Build a static bash for KernelPlus.
 set -eu
 . ../../scripts/lib.sh
 
@@ -7,7 +7,7 @@ VER=$(pkg_version)
 SRC="bash-$VER"
 TARBALL=$(fetch_cached "https://ftp.gnu.org/gnu/bash/$SRC.tar.gz" "$SRC.tar.gz")
 
-# Собираем во временном каталоге, чтобы исходники не попадали в рецепт.
+# Build in a temporary directory so sources never end up in the recipe.
 BUILD=".build"
 rm -rf "$BUILD"
 mkdir -p "$BUILD"

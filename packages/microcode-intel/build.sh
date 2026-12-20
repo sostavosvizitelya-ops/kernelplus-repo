@@ -10,7 +10,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 tar -xzf "$TARBALL" -C "$TMP"
 SRC=$(find "$TMP" -maxdepth 1 -type d -name 'Intel-Linux-Processor-Microcode-Data-Files-*' | head -1)
-[ -n "$SRC" ] || { echo "intel-ucode: не найден каталог архива" >&2; exit 1; }
+[ -n "$SRC" ] || { echo "intel-ucode: archive directory not found" >&2; exit 1; }
 
 mkdir -p root/lib/firmware/intel-ucode
 cp -a "$SRC/intel-ucode/." root/lib/firmware/intel-ucode/

@@ -1,3 +1,3 @@
 name=microcode-intel
 version=rolling
-desc=Официальные микрокоды Intel (intel-ucode)
+desc=Official Intel microcode (intel-ucode)

@@ -1,37 +1,37 @@
-# kppm — пакетный менеджер KernelPlus
+# kppm — the KernelPlus package manager
 
-Статический (musl) пакетный менеджер для дистрибутива KernelPlus.
-Формат пакета `.kpkg` — `gzip(tar)` с `PKGINFO`, деревом `root/` и
-необязательным `POSTINST`.
+A static (musl) package manager for the KernelPlus distribution.
+The `.kpkg` package format is `gzip(tar)` with `PKGINFO`, a `root/` tree and
+an optional `POSTINST`.
 
-## Возможности
+## Features
 
-- `kppm build <dir> <out.kpkg>` — собрать пакет из `PKGINFO` + `root/`;
-- `kppm install <file.kpkg>|<name>` — установить локальный файл или пакет
-  из репозитория со всеми зависимостями (в `KPPM_ROOT`);
-- `kppm remove <name>` / `kppm list` — удаление и список;
-- `kppm search [query]` — доступные в репозитории пакеты из `$DB/INDEX`
-  (фильтр по имени и описанию); при отсутствии INDEX выполняется `sync`;
-- `kppm sync` — скачать и объединить `INDEX` всех репозиториев из
-  `$KPPM_ROOT/etc/kppm/repos` (или из URL по умолчанию);
-- `kppm repo list` / `kppm repo add <url>` / `kppm repo remove <url|номер>` —
-  управление списком подключённых репозиториев;
-- `kppm get <name>` — рекурсивно установить пакет со всеми зависимостями
-  (проверка `sha256`, скачивание через `curl`/`wget`; INDEX при отсутствии
-  скачивается автоматически);
-- `kppm upgrade [name...]` — обновить устаревшие пакеты и доустановить новые
-  зависимости в правильном порядке;
-- `POSTINST` из архива сохраняется в `$DB/<name>.postinst` и выполняется
-  через `/bin/sh` с `KPPM_ROOT` (например, `depmod -a`).
+- `kppm build <dir> <out.kpkg>` — build a package from `PKGINFO` + `root/`;
+- `kppm install <file.kpkg>|<name>` — install a local file or a package from
+  the repository together with all dependencies (into `KPPM_ROOT`);
+- `kppm remove <name>` / `kppm list` — remove and list packages;
+- `kppm search [query]` — packages available in the repository from `$DB/INDEX`
+  (filtered by name and description); runs `sync` when INDEX is missing;
+- `kppm sync` — download and merge the `INDEX` of every repository listed in
+  `$KPPM_ROOT/etc/kppm/repos` (or the default URL);
+- `kppm repo list` / `kppm repo add <url>` / `kppm repo remove <url|number>` —
+  manage the list of connected repositories;
+- `kppm get <name>` — recursively install a package with all dependencies
+  (`sha256` verification, downloads via `curl`/`wget`; INDEX is fetched
+  automatically when missing);
+- `kppm upgrade [name...]` — upgrade outdated packages and install new
+  dependencies in the right order;
+- the `POSTINST` from the archive is saved to `$DB/<name>.postinst` and executed
+  through `/bin/sh` with `KPPM_ROOT` set (for example `depmod -a`).
 
-Переменные окружения: `KPPM_ROOT` (корень установки), `KPPM_DB` (база
-установленных пакетов).
+Environment variables: `KPPM_ROOT` (install root), `KPPM_DB` (installed
+package database).
 
-## Свои репозитории
+## Custom repositories
 
-`kppm` поддерживает несколько репозиториев одновременно. Список URL `INDEX`
-хранится в `$KPPM_ROOT/etc/kppm/repos` (по строке, `#` — комментарий) и
-управляется командами:
+`kppm` supports several repositories at once. The list of `INDEX` URLs is kept
+in `$KPPM_ROOT/etc/kppm/repos` (one per line, `#` starts a comment) and managed
+with these commands:
 
 ```sh
 kppm repo list
@@ -41,24 +41,24 @@ kppm repo remove 2
 kppm sync
 ```
 
-Если файл пуст или отсутствует, используется встроенный репозиторий
-KernelPlus. При добавлении через `kppm repo add` он сохраняется первым,
-а новые репозитории дописываются в конец. При `sync`/поиске/установке
-более поздний репозиторий перекрывает пакет с тем же именем из более
-раннего. Поддерживаются схемы `http://`, `https://` и `file://`.
+If the file is empty or missing, the built-in KernelPlus repository is used.
+When a repository is added with `kppm repo add`, it is stored first and new
+repositories are appended at the end. On `sync`/search/install a later
+repository overrides a package with the same name from an earlier one.
+The `http://`, `https://` and `file://` schemes are supported.
 
-Собрать собственный репозиторий из готовых `.kpkg`:
+Building your own repository from ready-made `.kpkg` files:
 
 ```sh
 python3 scripts/mkindex.py /path/to/pkgs \
     --base-url https://example.org/kernelplus --output INDEX
-# выложить .kpkg и INDEX на HTTP(S)-сервер, затем:
+# publish the .kpkg files and INDEX on an HTTP(S) server, then:
 kppm repo add https://example.org/kernelplus/INDEX
 kppm sync
 kppm search
 ```
 
-## Метаданные
+## Metadata
 
 `PKGINFO`:
 
@@ -69,30 +69,30 @@ desc=Midnight Commander
 deps=musl,ncurses-libs
 ```
 
-`INDEX` — блоки, разделённые строкой `---`, с полями `name`, `version`,
-`desc`, `deps`, `url` (прямая ссылка на `.kpkg`), `sha256`.
+`INDEX` — blocks separated by a `---` line with the fields `name`, `version`,
+`desc`, `deps`, `url` (direct link to the `.kpkg`), `sha256`.
 
-## Хранение пакетов
+## Package storage
 
-- `INDEX` и рецепты — в ветке `main` этого репозитория;
-- бинарные `.kpkg` — в GitHub Releases с тегом `packages`.
+- `INDEX` and the recipes live in the `main` branch of this repository;
+- binary `.kpkg` files live in GitHub Releases under the `packages` tag.
 
-## Скрипты
+## Scripts
 
-- `scripts/mkindex.py` — генерация `INDEX` из папки с `.kpkg`;
-- `scripts/import-alpine.py` — импорт musl-пакетов Alpine (`main`/`community`)
-  со всеми зависимостями в `.kpkg`;
-- `scripts/build-repo.sh` — сборка всех рецептов из `packages/`;
-- `scripts/lib.sh` — общие функции рецептов (кэш загрузок, linux-firmware).
+- `scripts/mkindex.py` — generate `INDEX` from a directory of `.kpkg` files;
+- `scripts/import-alpine.py` — import Alpine (`main`/`community`) musl packages
+  with all dependencies as `.kpkg`;
+- `scripts/build-repo.sh` — build every recipe from `packages/`;
+- `scripts/lib.sh` — shared recipe helpers (download cache, linux-firmware).
 
-Сборка kppm:
+Building kppm:
 
 ```sh
 cargo build --release --target x86_64-unknown-linux-musl
 cp target/x86_64-unknown-linux-musl/release/kppm ./kppm
 ```
 
-Сборка репозитория:
+Building the repository:
 
 ```sh
 sh scripts/build-repo.sh
@@ -103,14 +103,15 @@ python3 scripts/import-alpine.py --out out \
 python3 scripts/mkindex.py out --output INDEX
 ```
 
-`build-repo.sh` собирает все рецепты; `ONLY="bash microcode-intel"` ограничивает
-список. `kernel-driver-example` без заголовков ядра пропускается (код 3).
-Готовые `.kpkg` уходят в Release `packages`, `INDEX` — в `main`.
+`build-repo.sh` builds every recipe; `ONLY="bash microcode-intel"` limits the
+list. `kernel-driver-example` is skipped when kernel headers are missing
+(exit code 3). Ready `.kpkg` files go to the `packages` Release, `INDEX` goes
+to `main`.
 
 ## CI
 
-`.github/workflows/build.yml` собирает `kppm` и пакеты в Alpine (`musl`),
-импортирует базовый набор из Alpine (CLI, редакторы, X11/Wayland/Xfce,
-сеть и инструменты сборки; полный список — в самом workflow), проверяет
-`sync` + `get mc` через локальный HTTP-сервер, публикует `.kpkg` в
-Release `packages` и коммитит обновлённый `INDEX` в `main`.
+`.github/workflows/build.yml` builds `kppm` and the packages in Alpine (`musl`),
+imports a base set from Alpine (CLI tools, editors, X11/Wayland/Xfce, network
+and build tools; the full list is in the workflow itself), checks `sync` +
+`get mc` through a local HTTP server, publishes the `.kpkg` files to the
+`packages` Release and commits the updated `INDEX` to `main`.

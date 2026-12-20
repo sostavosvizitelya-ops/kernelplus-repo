@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""mkindex.py — генератор текстового INDEX для kppm.
+"""mkindex.py — text INDEX generator for kppm.
 
-Сканирует папку с собранными .kpkg, читает PKGINFO из каждого архива,
-считает sha256 и формирует блоки:
+Scans a directory of built .kpkg files, reads PKGINFO from each archive,
+computes sha256 and produces blocks:
 
     name=...
     version=...
     desc=...
     deps=...
-    url=<BASE_URL>/<файл>.kpkg
+    url=<BASE_URL>/<file>.kpkg
     sha256=...
     ---
 
-Пример:
+Example:
     python3 scripts/mkindex.py out \
         --base-url https://github.com/USER/REPO/releases/download/packages \
         --output INDEX
@@ -39,7 +39,7 @@ def sha256_file(path):
 
 
 def read_pkginfo(archive):
-    """Возвращает dict полей PKGINFO (name, version, desc, deps, ...)."""
+    """Return a dict of PKGINFO fields (name, version, desc, deps, ...)."""
     with tarfile.open(archive, "r:gz") as tar:
         candidates = [
             m for m in tar.getmembers()
@@ -70,22 +70,22 @@ def normalized_deps(value):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Сгенерировать INDEX из .kpkg")
-    ap.add_argument("packages_dir", help="папка с .kpkg")
+    ap = argparse.ArgumentParser(description="Generate INDEX from .kpkg files")
+    ap.add_argument("packages_dir", help="directory with .kpkg files")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL,
-                    help="базовый URL, где лежат .kpkg (по умолчанию releases)")
+                    help="base URL where the .kpkg files live (default: releases)")
     ap.add_argument("--output", "-o", default="INDEX",
-                    help="куда записать INDEX (по умолчанию ./INDEX)")
+                    help="where to write INDEX (default: ./INDEX)")
     args = ap.parse_args()
 
     if not os.path.isdir(args.packages_dir):
-        sys.exit(f"mkindex: нет папки {args.packages_dir}")
+        sys.exit(f"mkindex: no such directory {args.packages_dir}")
 
     files = sorted(
         f for f in os.listdir(args.packages_dir) if f.endswith(".kpkg")
     )
     if not files:
-        print(f"mkindex: в {args.packages_dir} нет .kpkg", file=sys.stderr)
+        print(f"mkindex: no .kpkg files in {args.packages_dir}", file=sys.stderr)
 
     base = args.base_url.rstrip("/")
     blocks = []
@@ -96,7 +96,7 @@ def main():
         name = info.get("name", "")
         version = info.get("version", "")
         if not name or not version:
-            print(f"mkindex: пропуск {filename}: нет name/version в PKGINFO",
+            print(f"mkindex: skipping {filename}: no name/version in PKGINFO",
                   file=sys.stderr)
             continue
 
@@ -109,7 +109,7 @@ def main():
         lines.append(f"url={base}/{filename}")
         lines.append(f"sha256={sha256_file(path)}")
         if name in seen:
-            print(f"mkindex: дубликат {name}: {filename} заменяет "
+            print(f"mkindex: duplicate {name}: {filename} replaces "
                   f"{seen[name][0]}", file=sys.stderr)
             blocks[seen[name][1]] = None
         seen[name] = (filename, len(blocks))

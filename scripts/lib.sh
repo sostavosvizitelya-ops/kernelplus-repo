@@ -1,7 +1,7 @@
-# Общие функции для рецептов packages/*/build.sh.
-# Подключается как: . ../../scripts/lib.sh
+# Shared helpers for the packages/*/build.sh recipes.
+# Sourced as: . ../../scripts/lib.sh
 
-# fetch_cached URL ИМЯ — скачать в общий кэш (KPPM_CACHE) и вывести путь.
+# fetch_cached URL NAME — download into the shared cache (KPPM_CACHE) and print the path.
 fetch_cached() {
     url="$1"
     name="$2"
@@ -15,7 +15,7 @@ fetch_cached() {
         elif command -v wget >/dev/null 2>&1; then
             wget -q -O "$path.part" "$url"
         else
-            echo "нужен curl или wget" >&2
+            echo "curl or wget is required" >&2
             return 1
         fi
         mv "$path.part" "$path"
@@ -23,8 +23,8 @@ fetch_cached() {
     printf '%s\n' "$path"
 }
 
-# linux_firmware_tarball — последний официальный архив linux-firmware с kernel.org.
-# LINUX_FIRMWARE_TARBALL=путь позволяет подставить готовый архив (офлайн/тест).
+# linux_firmware_tarball — the latest official linux-firmware archive from kernel.org.
+# LINUX_FIRMWARE_TARBALL=path lets you use an existing archive (offline/test).
 linux_firmware_tarball() {
     if [ -n "${LINUX_FIRMWARE_TARBALL:-}" ]; then
         printf '%s\n' "$LINUX_FIRMWARE_TARBALL"
@@ -39,13 +39,13 @@ linux_firmware_tarball() {
             | sort -uV | tail -1)
     fi
     if [ -z "$latest" ]; then
-        echo "не удалось определить версию linux-firmware" >&2
+        echo "failed to determine the linux-firmware version" >&2
         return 1
     fi
     fetch_cached "$listing$latest" "$latest"
 }
 
-# pkg_version — version= из PKGINFO текущего рецепта.
+# pkg_version — version= from the PKGINFO of the current recipe.
 pkg_version() {
     sed -n 's/^version=//p' PKGINFO | head -1
 }

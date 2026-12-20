@@ -54,7 +54,7 @@ sha256=f29be299b70de91e2c1c3a00823a249b501d289a00d2cee15a17004d08402e22
 ---
 name=bash
 version=5.3
-desc=GNU Bourne-Again Shell (статическая musl-сборка)
+desc=GNU Bourne-Again Shell (static musl build)
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/bash-5.3.kpkg
 sha256=b841b337ed354793d689f0f981efe1567a47c461995b4a7eb95228bea4c81f67
 ---
@@ -1711,13 +1711,13 @@ sha256=91ed318aa8dfa343f0b164148b2340e62d52067b32174597d0eb2ab31811f19a
 ---
 name=linux-firmware-gpu
 version=rolling
-desc=Прошивки видеокарт amdgpu/i915/radeon из linux-firmware
+desc=GPU firmware for amdgpu/i915/radeon from linux-firmware
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/linux-firmware-gpu-rolling.kpkg
 sha256=59ad80a8b57b7ec59f009f9f81e3d024b1a3c0800dea6c401e2d5bb832507bef
 ---
 name=linux-firmware-net
 version=rolling
-desc=Прошивки Wi-Fi и Ethernet из linux-firmware
+desc=Wi-Fi and Ethernet firmware from linux-firmware
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/linux-firmware-net-rolling.kpkg
 sha256=69ae9554303bfb61df92076c8ea291039c59a2f5fd7ab974f00d2a273a89a6c1
 ---
@@ -1856,13 +1856,13 @@ sha256=34789d5986b064faf97a8ce590ae13c311a8c45119b69514eac13b03c82dcfd2
 ---
 name=microcode-amd
 version=rolling
-desc=Официальные микрокоды AMD (linux-firmware/amd-ucode)
+desc=Official AMD microcode (linux-firmware/amd-ucode)
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/microcode-amd-rolling.kpkg
 sha256=b77ac75816bbc1bdbd445370f2687e2f2b8b8eccf1f8b61be84b1fb221b6dc78
 ---
 name=microcode-intel
 version=rolling
-desc=Официальные микрокоды Intel (intel-ucode)
+desc=Official Intel microcode (intel-ucode)
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/microcode-intel-rolling.kpkg
 sha256=1eb87ce539bed064a8bdb6a43b1578b84a8111d8aa633d2706d96471351faf22
 ---

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Обновляем зависимости модулей после установки пакета.
+# Refresh module dependencies after installing the package.
 KVER="${KVER:-$(uname -r)}"
 ROOT="${KPPM_ROOT:-/}"
 

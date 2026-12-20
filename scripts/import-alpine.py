@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""import-alpine.py — импорт готовых musl-пакетов из Alpine Linux в .kpkg.
+"""import-alpine.py — import ready-made musl packages from Alpine Linux as .kpkg.
 
-Скачивает APKINDEX.tar.gz из main/community для x86_64, разрешает
-транзитивные зависимости, распаковывает .apk в root/, вычищает служебные
-файлы Alpine, генерирует PKGINFO и собирает пакеты через `kppm build`.
+Downloads APKINDEX.tar.gz from main/community for x86_64, resolves
+transitive dependencies, unpacks .apk into root/, strips Alpine service
+files, generates PKGINFO and builds the packages with `kppm build`.
 
-Пример:
+Example:
     python3 scripts/import-alpine.py musl busybox mc neovim \
         xorg-server xfce4 xfce4-terminal mesa-dri-gallium
 """
@@ -25,7 +25,7 @@ SERVICE_PREFIXES = (".SIGN", ".pre-", ".post-")
 
 
 def fetch(url, dest, retries=3):
-    """Скачать url в dest (с кэшем); вернуть dest."""
+    """Download url into dest (with cache); return dest."""
     if os.path.isfile(dest) and os.path.getsize(dest) > 0:
         return dest
     os.makedirs(os.path.dirname(dest) or ".", exist_ok=True)
@@ -40,14 +40,14 @@ def fetch(url, dest, retries=3):
             return dest
         except Exception as e:  # noqa: BLE001
             last = e
-            print(f"  ! {url}: попытка {attempt}/{retries}: {e}", file=sys.stderr)
+            print(f"  ! {url}: attempt {attempt}/{retries}: {e}", file=sys.stderr)
     if os.path.exists(tmp):
         os.remove(tmp)
-    raise RuntimeError(f"не удалось скачать {url}: {last}")
+    raise RuntimeError(f"failed to download {url}: {last}")
 
 
 def strip_version(token):
-    # Отрезать ограничение версии по самому раннему оператору:
+    # Strip the version constraint at the earliest operator:
     # "exo>=4.20" -> "exo", "bash=5.3.9-r2" -> "bash".
     cut = len(token)
     for op in ("=", "~", "<", ">"):
@@ -87,7 +87,7 @@ class Resolver:
             self.provides.setdefault(name, name)
             for prov in pkg["provides"]:
                 self.provides.setdefault(strip_version(prov), name)
-        # так же полезно уметь разрешать "cmd:" и "so:" через имя пакета
+        # it is also useful to resolve "cmd:" and "so:" through the package name
         self.order = []
         self.seen = set()
         self.stack = []
@@ -104,7 +104,7 @@ class Resolver:
         return self.provides.get(base)
 
     def resolve(self, token):
-        # В Alpine зависимости с префиксом "!" — конфликты, а не зависимости.
+        # In Alpine a dependency prefixed with "!" is a conflict, not a dependency.
         if not token or token.startswith("!"):
             return
         name = self.lookup(token)
@@ -114,7 +114,7 @@ class Resolver:
         if name in self.seen:
             return
         if name in self.stack:
-            print(f"  ! цикл зависимостей, разрываю: "
+            print(f"  ! dependency cycle, breaking: "
                   f"{' -> '.join(self.stack + [name])}", file=sys.stderr)
             return
         pkg = self.packages[name]
@@ -156,7 +156,7 @@ def extract_apk(apk_path, dest):
         except TypeError:  # Python < 3.12
             tar.extractall(dest, members=members)
 
-    # Служебные файлы Alpine лежат в корне архива.
+    # Alpine service files live at the root of the archive.
     for entry in list(os.listdir(dest)):
         p = os.path.join(dest, entry)
         if not os.path.isfile(p):
@@ -166,23 +166,23 @@ def extract_apk(apk_path, dest):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Импорт пакетов Alpine в .kpkg")
-    ap.add_argument("packages", nargs="+", help="имена пакетов Alpine")
-    ap.add_argument("--out", default="out", help="папка для .kpkg (default: out)")
-    ap.add_argument("--work", default=".import-work", help="рабочая папка")
+    ap = argparse.ArgumentParser(description="Import Alpine packages as .kpkg")
+    ap.add_argument("packages", nargs="+", help="Alpine package names")
+    ap.add_argument("--out", default="out", help="directory for .kpkg files (default: out)")
+    ap.add_argument("--work", default=".import-work", help="work directory")
     ap.add_argument("--branch", default="latest-stable",
-                    help="ветка Alpine (default: latest-stable)")
+                    help="Alpine branch (default: latest-stable)")
     ap.add_argument("--arch", default="x86_64")
     ap.add_argument("--repos", default="main community",
-                    help="репозитории через пробел")
-    ap.add_argument("--kppm", default=None, help="путь к kppm (default: ./kppm)")
-    ap.add_argument("--keep", action="store_true", help="не удалять распакованное")
+                    help="space-separated repositories")
+    ap.add_argument("--kppm", default=None, help="path to kppm (default: ./kppm)")
+    ap.add_argument("--keep", action="store_true", help="keep the unpacked tree")
     args = ap.parse_args()
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     kppm = args.kppm or os.path.join(root, "kppm")
     if not os.path.isfile(kppm):
-        sys.exit(f"import-alpine: не найден kppm: {kppm} (соберите его)")
+        sys.exit(f"import-alpine: kppm not found: {kppm} (build it first)")
 
     repos = args.repos.split()
     cache = os.path.join(args.work, "cache")
@@ -193,28 +193,28 @@ def main():
     for repo in repos:
         base = f"{ALPINE_MIRROR}/{args.branch}/{repo}/{args.arch}"
         dest = os.path.join(cache, f"APKINDEX-{repo}-{args.arch}.tar.gz")
-        print(f"== индекс Alpine: {repo}")
+        print(f"== Alpine index: {repo}")
         fetch(f"{base}/APKINDEX.tar.gz", dest)
         with gzip.open(dest, "rb") as f:
             text = f.read().decode("utf-8", "replace")
         found = parse_apkindex(text, base)
         for name, pkg in found.items():
             packages.setdefault(name, pkg)
-        print(f"   {len(found)} пакет(ов)")
+        print(f"   {len(found)} package(s)")
 
     resolver = Resolver(packages)
     for name in args.packages:
         if name not in packages:
-            sys.exit(f"import-alpine: пакет '{name}' не найден в {args.repos}")
+            sys.exit(f"import-alpine: package '{name}' not found in {args.repos}")
         resolver.resolve(name)
 
     if resolver.missing:
-        print("   предупреждение, не разрешены виртуальные зависимости:",
+        print("   warning, unresolved virtual dependencies:",
               file=sys.stderr)
         for token in sorted(resolver.missing):
             print(f"     - {token}", file=sys.stderr)
 
-    print(f"== к сборке: {len(resolver.order)} пакет(ов)")
+    print(f"== to build: {len(resolver.order)} package(s)")
     for pkg in resolver.order:
         name, version = pkg["name"], pkg["version"]
         filename = f"{name}-{version}.apk"
@@ -223,7 +223,7 @@ def main():
         try:
             fetch(url, apk)
         except RuntimeError as e:
-            print(f"  ! пропуск {name}: {e}", file=sys.stderr)
+            print(f"  ! skipping {name}: {e}", file=sys.stderr)
             continue
 
         workdir = os.path.join(args.work, name)
@@ -232,7 +232,7 @@ def main():
         try:
             extract_apk(apk, os.path.join(workdir, "root"))
         except Exception as e:  # noqa: BLE001
-            print(f"  ! распаковка {filename}: {e}", file=sys.stderr)
+            print(f"  ! unpacking {filename}: {e}", file=sys.stderr)
             shutil.rmtree(workdir, ignore_errors=True)
             continue
 
@@ -252,7 +252,7 @@ def main():
         if not args.keep:
             shutil.rmtree(workdir, ignore_errors=True)
 
-    print(f"== готово: {args.out}")
+    print(f"== done: {args.out}")
 
 
 if __name__ == "__main__":

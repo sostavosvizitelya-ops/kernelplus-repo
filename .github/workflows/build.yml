@@ -1,15 +1,15 @@
 name: build
 
-# Сборка идёт в контейнере alpine:latest (нативный musl). JS-actions
-# (checkout/release/tmate) запускаются на хосте-раннере: в alpine-контейнере
-# у них нет glibc, поэтому контейнер вызывается через `docker run`.
+# The build runs in an alpine:latest container (native musl). JS actions
+# (checkout/release/tmate) run on the host runner: inside the alpine container
+# they have no glibc, so the container is invoked via `docker run`.
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       debug_ssh:
-        description: "Открыть SSH-сессию tmate для отладки"
+        description: "Open a tmate SSH session for debugging"
         type: boolean
         default: false
 
@@ -45,10 +45,10 @@ jobs:
               ./kppm --version
               file ./kppm || true
 
-              echo "== рецепты packages/"
+              echo "== packages/ recipes"
               sh scripts/build-repo.sh
 
-              echo "== импорт Alpine"
+              echo "== importing Alpine"
               python3 scripts/import-alpine.py --out out \
                 musl busybox mc neovim xorg-server xfce4 xfce4-terminal \
                 mesa-dri-gallium \
@@ -59,7 +59,7 @@ jobs:
                 mousepad ristretto xfce4-screenshooter \
                 btrfs-progs e2fsprogs iw iwd usbutils pciutils
 
-              echo "== локальный репозиторий"
+              echo "== local repository"
               python3 scripts/mkindex.py out \
                 --base-url http://127.0.0.1:8080 --output out/INDEX
               (cd out && python3 -m http.server 8080 >/dev/null 2>&1) &
@@ -74,7 +74,7 @@ jobs:
               KPPM_ROOT=/tmp/test-os ./kppm list
               test -x /tmp/test-os/usr/bin/mc || test -x /tmp/test-os/bin/mc
               test -x /tmp/test-os/usr/bin/jq
-              echo "== установка mc и jq с зависимостями: OK"
+              echo "== installed mc and jq with dependencies: OK"
               kill $HTTPD
             '
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
@@ -102,7 +102,7 @@ jobs:
               subprocess.run([
                   "gh", "release", "create", "packages",
                   "--title", "packages",
-                  "--notes", "Бинарные пакеты KernelPlus (.kpkg)"
+                  "--notes", "KernelPlus binary packages (.kpkg)"
               ], check=True)
               assets = {}
           else:
@@ -150,7 +150,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add INDEX
           if git diff --cached --quiet; then
-            echo "INDEX не изменился"
+            echo "INDEX unchanged"
           else
             git commit -m "chore: update INDEX [skip ci]"
             git push

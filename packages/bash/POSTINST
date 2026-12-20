@@ -1,5 +1,5 @@
 #!/bin/sh
-# Регистрируем bash и sh в /etc/shells.
+# Register bash and sh in /etc/shells.
 ROOT="${KPPM_ROOT:-/}"
 SHELLS="${ROOT%/}/etc/shells"
 

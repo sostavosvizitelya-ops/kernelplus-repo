@@ -1,5 +1,5 @@
 #!/bin/sh
-# GPU-прошивки amdgpu, i915 (Intel) и radeon.
+# GPU firmware for amdgpu, i915 (Intel) and radeon.
 set -eu
 . ../../scripts/lib.sh
 
@@ -12,6 +12,6 @@ tar -xzf "$TARBALL" -C root/lib/firmware --strip-components=1 --wildcards \
     'linux-firmware-*/radeon/*'
 
 [ -d root/lib/firmware/amdgpu ] || [ -d root/lib/firmware/i915 ] || {
-    echo "linux-firmware-gpu: не найдены каталоги прошивок" >&2
+    echo "linux-firmware-gpu: firmware directories not found" >&2
     exit 1
 }

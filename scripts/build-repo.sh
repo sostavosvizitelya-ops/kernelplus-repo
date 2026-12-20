@@ -1,15 +1,15 @@
 #!/bin/sh
-# build-repo.sh — собрать все пакеты из packages/ в out/.
+# build-repo.sh — build every package from packages/ into out/.
 #
-# Каждый рецепт packages/<имя>/ содержит PKGINFO и build.sh, который
-# подготавливает дерево root/ (относительно каталога рецепта). После этого
-# вызывается `kppm build`.
+# Each recipe packages/<name>/ contains PKGINFO and build.sh, which prepares
+# the root/ tree (relative to the recipe directory). Then `kppm build` is
+# called.
 #
-# Переменные:
-#   KPPM          путь к kppm (по умолчанию <repo>/kppm)
-#   OUT           папка вывода (по умолчанию <repo>/out)
-#   KPPM_CACHE    кэш скачанных архивов (по умолчанию <repo>/.cache)
-#   ONLY          список имён для сборки через пробел (опционально)
+# Variables:
+#   KPPM          path to kppm (default <repo>/kppm)
+#   OUT           output directory (default <repo>/out)
+#   KPPM_CACHE    cache of downloaded archives (default <repo>/.cache)
+#   ONLY          space-separated list of names to build (optional)
 
 set -eu
 
@@ -20,8 +20,8 @@ KPPM_CACHE=${KPPM_CACHE:-$ROOT_DIR/.cache}
 export KPPM_CACHE
 
 if [ ! -x "$KPPM" ]; then
-    echo "build-repo: не найден kppm: $KPPM" >&2
-    echo "сначала: cargo build --release && cp target/release/kppm $ROOT_DIR/kppm" >&2
+    echo "build-repo: kppm not found: $KPPM" >&2
+    echo "first run: cargo build --release && cp target/release/kppm $ROOT_DIR/kppm" >&2
     exit 1
 fi
 
@@ -33,8 +33,8 @@ for dir in "$ROOT_DIR"/packages/*/; do
 
     name=$(sed -n 's/^name=//p' "$dir/PKGINFO" | head -1)
     version=$(sed -n 's/^version=//p' "$dir/PKGINFO" | head -1)
-    [ -n "$name" ] || { echo "build-repo: нет name в $dir/PKGINFO" >&2; exit 1; }
-    [ -n "$version" ] || { echo "build-repo: нет version в $dir/PKGINFO" >&2; exit 1; }
+    [ -n "$name" ] || { echo "build-repo: no name in $dir/PKGINFO" >&2; exit 1; }
+    [ -n "$version" ] || { echo "build-repo: no version in $dir/PKGINFO" >&2; exit 1; }
 
     if [ -n "${ONLY:-}" ]; then
         case " $ONLY " in
@@ -52,11 +52,11 @@ for dir in "$ROOT_DIR"/packages/*/; do
         sh build.sh
     ) || rc=$?
     if [ "$rc" -eq 3 ]; then
-        echo "    (пропущено: рецепт сообщил о невозможности сборки)"
+        echo "    (skipped: the recipe reported that it cannot be built)"
         continue
     fi
     if [ "$rc" -ne 0 ]; then
-        echo "build-repo: рецепт $name завершился с кодом $rc" >&2
+        echo "build-repo: recipe $name exited with code $rc" >&2
         exit "$rc"
     fi
     "$KPPM" build "$dir" "$OUT/$name-$version.kpkg"
@@ -64,4 +64,4 @@ for dir in "$ROOT_DIR"/packages/*/; do
 done
 
 echo ""
-echo "build-repo: готово, пакеты в $OUT"
+echo "build-repo: done, packages in $OUT"

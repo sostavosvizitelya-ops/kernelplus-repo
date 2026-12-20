@@ -1,5 +1,5 @@
-// Минимальный модуль ядра — шаблон для kernel-driver-example.
-// Сборка: make -C /lib/modules/$(uname -r)/build M=$PWD modules
+// Minimal kernel module — a template for kernel-driver-example.
+// Build: make -C /lib/modules/$(uname -r)/build M=$PWD modules
 #include <linux/module.h>
 #include <linux/kernel.h>
 
