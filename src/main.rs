@@ -30,6 +30,9 @@ fn usage() {
     eprintln!("  kppm list                          список установленных пакетов");
     eprintln!("  kppm search [query]                доступные в репозитории пакеты (INDEX)");
     eprintln!("  kppm sync                          скачать INDEX всех репозиториев");
+    eprintln!("  kppm repo list                     показать репозитории (URL INDEX)");
+    eprintln!("  kppm repo add <url>                добавить репозиторий");
+    eprintln!("  kppm repo remove <url|номер>       удалить репозиторий");
     eprintln!("  kppm get [--force] [--allow-unverified] <name>");
     eprintln!("                                     установить пакет со всеми зависимостями");
     eprintln!("  kppm upgrade [--allow-unverified] [name...]");
@@ -196,6 +199,80 @@ fn index_urls() -> Vec<String> {
         urls.push(DEFAULT_INDEX_URL.to_string());
     }
     urls
+}
+
+fn write_index_urls(urls: &[String]) -> Result<(), String> {
+    let p = repos_file();
+    if let Some(parent) = p.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("создать {}: {e}", parent.display()))?;
+    }
+    let mut out = String::from("# Репозитории kppm: URL INDEX по одному на строку\n");
+    for url in urls {
+        out.push_str(url);
+        out.push('\n');
+    }
+    fs::write(&p, out).map_err(|e| format!("записать {}: {e}", p.display()))
+}
+
+fn validate_repo_url(url: &str) -> Result<(), String> {
+    if url.is_empty() || url.chars().any(|c| c.is_whitespace()) {
+        return Err("пустой URL или пробелы в URL".to_string());
+    }
+    if !(url.starts_with("http://")
+        || url.starts_with("https://")
+        || url.starts_with("file://"))
+    {
+        return Err("URL должен начинаться с http://, https:// или file://".to_string());
+    }
+    Ok(())
+}
+
+fn cmd_repo_list() {
+    let urls = index_urls();
+    for (i, url) in urls.iter().enumerate() {
+        println!("{}. {}", i + 1, url);
+    }
+}
+
+fn cmd_repo_add(url: &str) {
+    if let Err(e) = validate_repo_url(url) {
+        die(&e);
+    }
+    let mut urls = index_urls();
+    if urls.iter().any(|u| u == url) {
+        println!("repo already configured: {url}");
+        return;
+    }
+    urls.push(url.to_string());
+    if let Err(e) = write_index_urls(&urls) {
+        die(&e);
+    }
+    println!("repo added: {url}");
+}
+
+fn cmd_repo_remove(target: &str) {
+    let mut urls = index_urls();
+    let pos = if let Ok(n) = target.parse::<usize>() {
+        if n >= 1 && n <= urls.len() {
+            Some(n - 1)
+        } else {
+            None
+        }
+    } else {
+        urls.iter().position(|u| u == target)
+    };
+    let Some(pos) = pos else {
+        die(&format!("репозиторий не найден: {target}"));
+    };
+    let removed = urls.remove(pos);
+    if let Err(e) = write_index_urls(&urls) {
+        die(&e);
+    }
+    println!("repo removed: {removed}");
+    if urls.is_empty() {
+        println!("репозитории не заданы; используется URL по умолчанию");
+    }
 }
 
 fn safe_rel(p: &Path) -> bool {
@@ -1208,6 +1285,36 @@ fn main() {
             cmd_search(positional.first().copied());
         }
         "sync" => cmd_sync(),
+        "repo" => {
+            let sub = positional.first().copied().unwrap_or("list");
+            match sub {
+                "list" | "ls" => {
+                    if positional.len() > 1 {
+                        usage();
+                        exit(2);
+                    }
+                    cmd_repo_list();
+                }
+                "add" => {
+                    if positional.len() != 2 {
+                        usage();
+                        exit(2);
+                    }
+                    cmd_repo_add(positional[1]);
+                }
+                "remove" | "rm" | "del" => {
+                    if positional.len() != 2 {
+                        usage();
+                        exit(2);
+                    }
+                    cmd_repo_remove(positional[1]);
+                }
+                _ => {
+                    usage();
+                    exit(2);
+                }
+            }
+        }
         "get" => {
             if positional.len() != 1 {
                 usage();

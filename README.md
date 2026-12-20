@@ -14,6 +14,8 @@
   (фильтр по имени и описанию); при отсутствии INDEX выполняется `sync`;
 - `kppm sync` — скачать и объединить `INDEX` всех репозиториев из
   `$KPPM_ROOT/etc/kppm/repos` (или из URL по умолчанию);
+- `kppm repo list` / `kppm repo add <url>` / `kppm repo remove <url|номер>` —
+  управление списком подключённых репозиториев;
 - `kppm get <name>` — рекурсивно установить пакет со всеми зависимостями
   (проверка `sha256`, скачивание через `curl`/`wget`; INDEX при отсутствии
   скачивается автоматически);
@@ -24,6 +26,37 @@
 
 Переменные окружения: `KPPM_ROOT` (корень установки), `KPPM_DB` (база
 установленных пакетов).
+
+## Свои репозитории
+
+`kppm` поддерживает несколько репозиториев одновременно. Список URL `INDEX`
+хранится в `$KPPM_ROOT/etc/kppm/repos` (по строке, `#` — комментарий) и
+управляется командами:
+
+```sh
+kppm repo list
+kppm repo add https://example.org/kernelplus/INDEX
+kppm repo remove https://example.org/kernelplus/INDEX
+kppm repo remove 2
+kppm sync
+```
+
+Если файл пуст или отсутствует, используется встроенный репозиторий
+KernelPlus. При добавлении через `kppm repo add` он сохраняется первым,
+а новые репозитории дописываются в конец. При `sync`/поиске/установке
+более поздний репозиторий перекрывает пакет с тем же именем из более
+раннего. Поддерживаются схемы `http://`, `https://` и `file://`.
+
+Собрать собственный репозиторий из готовых `.kpkg`:
+
+```sh
+python3 scripts/mkindex.py /path/to/pkgs \
+    --base-url https://example.org/kernelplus --output INDEX
+# выложить .kpkg и INDEX на HTTP(S)-сервер, затем:
+kppm repo add https://example.org/kernelplus/INDEX
+kppm sync
+kppm search
+```
 
 ## Метаданные
 
