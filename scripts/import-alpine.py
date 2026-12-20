@@ -47,11 +47,14 @@ def fetch(url, dest, retries=3):
 
 
 def strip_version(token):
+    # Отрезать ограничение версии по самому раннему оператору:
+    # "exo>=4.20" -> "exo", "bash=5.3.9-r2" -> "bash".
+    cut = len(token)
     for op in ("=", "~", "<", ">"):
         i = token.find(op)
-        if i > 0:
-            return token[:i]
-    return token
+        if i >= 0 and i < cut:
+            cut = i
+    return token[:cut]
 
 
 def parse_apkindex(text, repo):
@@ -101,8 +104,8 @@ class Resolver:
         return self.provides.get(base)
 
     def resolve(self, token):
-        token = token.lstrip("!")
-        if not token:
+        # В Alpine зависимости с префиксом "!" — конфликты, а не зависимости.
+        if not token or token.startswith("!"):
             return
         name = self.lookup(token)
         if name is None:
@@ -125,7 +128,8 @@ class Resolver:
     def direct_deps(self, pkg):
         out = []
         for dep in pkg["deps"]:
-            dep = dep.lstrip("!")
+            if not dep or dep.startswith("!"):
+                continue
             name = self.lookup(dep)
             if name and name != pkg["name"] and name not in out:
                 out.append(name)

@@ -7,14 +7,18 @@
 ## Возможности
 
 - `kppm build <dir> <out.kpkg>` — собрать пакет из `PKGINFO` + `root/`;
-- `kppm install <file.kpkg>` — установить пакет (в `KPPM_ROOT`);
+- `kppm install <file.kpkg>|<name>` — установить локальный файл или пакет
+  из репозитория со всеми зависимостями (в `KPPM_ROOT`);
 - `kppm remove <name>` / `kppm list` — удаление и список;
 - `kppm search [query]` — доступные в репозитории пакеты из `$DB/INDEX`
-  (фильтр по имени и описанию);
+  (фильтр по имени и описанию); при отсутствии INDEX выполняется `sync`;
 - `kppm sync` — скачать и объединить `INDEX` всех репозиториев из
   `$KPPM_ROOT/etc/kppm/repos` (или из URL по умолчанию);
 - `kppm get <name>` — рекурсивно установить пакет со всеми зависимостями
-  (проверка `sha256`, скачивание через `curl`/`wget`);
+  (проверка `sha256`, скачивание через `curl`/`wget`; INDEX при отсутствии
+  скачивается автоматически);
+- `kppm upgrade [name...]` — обновить устаревшие пакеты и доустановить новые
+  зависимости в правильном порядке;
 - `POSTINST` из архива сохраняется в `$DB/<name>.postinst` и выполняется
   через `/bin/sh` с `KPPM_ROOT` (например, `depmod -a`).
 
@@ -59,7 +63,10 @@ cp target/x86_64-unknown-linux-musl/release/kppm ./kppm
 
 ```sh
 sh scripts/build-repo.sh
-python3 scripts/import-alpine.py musl busybox mc neovim xorg-server xfce4 xfce4-terminal mesa-dri-gallium
+python3 scripts/import-alpine.py --out out \
+    musl busybox mc neovim xorg-server xfce4 xfce4-terminal mesa-dri-gallium \
+    git vim emacs-nox nano htop tmux curl wget openssh sudo python3 gcc make \
+    xinit xterm i3wm sway mousepad ristretto btrfs-progs iwd
 python3 scripts/mkindex.py out --output INDEX
 ```
 
@@ -70,6 +77,7 @@ python3 scripts/mkindex.py out --output INDEX
 ## CI
 
 `.github/workflows/build.yml` собирает `kppm` и пакеты в Alpine (`musl`),
-импортирует базовый набор из Alpine, проверяет `sync` + `get mc` через
-локальный HTTP-сервер, публикует `.kpkg` в Release `packages` и коммитит
-обновлённый `INDEX` в `main`.
+импортирует базовый набор из Alpine (CLI, редакторы, X11/Wayland/Xfce,
+сеть и инструменты сборки; полный список — в самом workflow), проверяет
+`sync` + `get mc` через локальный HTTP-сервер, публикует `.kpkg` в
+Release `packages` и коммитит обновлённый `INDEX` в `main`.

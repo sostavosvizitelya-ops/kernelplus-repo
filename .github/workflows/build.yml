@@ -51,7 +51,13 @@ jobs:
               echo "== импорт Alpine"
               python3 scripts/import-alpine.py --out out \
                 musl busybox mc neovim xorg-server xfce4 xfce4-terminal \
-                mesa-dri-gallium
+                mesa-dri-gallium \
+                git vim emacs-nox nano htop tmux less tree file jq unzip zip \
+                rsync sudo curl wget openssh ca-certificates \
+                python3 gcc make strace lsof psmisc \
+                xinit xterm i3wm sway wayland wlroots0.20 \
+                mousepad ristretto xfce4-screenshooter \
+                btrfs-progs e2fsprogs iw iwd usbutils pciutils
 
               echo "== локальный репозиторий"
               python3 scripts/mkindex.py out \
@@ -64,9 +70,11 @@ jobs:
 
               KPPM_ROOT=/tmp/test-os ./kppm sync
               KPPM_ROOT=/tmp/test-os ./kppm get mc
+              KPPM_ROOT=/tmp/test-os ./kppm get jq
               KPPM_ROOT=/tmp/test-os ./kppm list
               test -x /tmp/test-os/usr/bin/mc || test -x /tmp/test-os/bin/mc
-              echo "== установка mc с зависимостями: OK"
+              test -x /tmp/test-os/usr/bin/jq
+              echo "== установка mc и jq с зависимостями: OK"
               kill $HTTPD
             '
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"

@@ -24,7 +24,8 @@ fn usage() {
     eprintln!("KernelPlus Package Manager (kppm) {}", VERSION);
     eprintln!("usage:");
     eprintln!("  kppm build <dir> <out.kpkg>        собрать пакет из папки (PKGINFO + root/)");
-    eprintln!("  kppm install [--force] <file.kpkg> установить пакет в /");
+    eprintln!("  kppm install [--force] <file.kpkg>| <name>");
+    eprintln!("                                     установить из файла или из репозитория");
     eprintln!("  kppm remove <name>                 удалить пакет");
     eprintln!("  kppm list                          список установленных пакетов");
     eprintln!("  kppm search [query]                доступные в репозитории пакеты (INDEX)");
@@ -33,6 +34,8 @@ fn usage() {
     eprintln!("                                     установить пакет со всеми зависимостями");
     eprintln!("  kppm upgrade [--allow-unverified] [name...]");
     eprintln!("                                     обновить устаревшие пакеты (все или listed)");
+    eprintln!();
+    eprintln!("  INDEX скачивается автоматически при search/get/install/upgrade, если его нет.");
 }
 
 fn die(msg: &str) -> ! {
@@ -832,15 +835,22 @@ fn cmd_list() {
 }
 
 // Поиск по INDEX репозитория: без аргумента — все доступные пакеты.
-fn cmd_search(query: Option<&str>) {
+fn load_index() -> Result<Vec<PkgInfo>, String> {
     let index_path = db_dir().join("INDEX");
-    let text = fs::read_to_string(&index_path).unwrap_or_else(|_| {
-        die(&format!(
-            "нет {}; выполните 'kppm sync'",
-            index_path.display()
-        ))
-    });
-    let mut items = parse_index(&text);
+    if !index_path.is_file() {
+        eprintln!("kppm: локальный INDEX не найден, выполняю sync...");
+        sync_indexes()?;
+    }
+    let text = fs::read_to_string(&index_path)
+        .map_err(|e| format!("не удалось прочитать {}: {e}", index_path.display()))?;
+    Ok(parse_index(&text))
+}
+
+fn cmd_search(query: Option<&str>) {
+    let mut items = match load_index() {
+        Ok(items) => items,
+        Err(e) => die(&e),
+    };
     items.sort_by(|a, b| a.name.cmp(&b.name));
 
     let needle = query.unwrap_or("").to_lowercase();
@@ -865,11 +875,9 @@ fn cmd_search(query: Option<&str>) {
 }
 
 // ---------------------------------------------------------------------------
-fn cmd_sync() {
+fn sync_indexes() -> Result<(), String> {
     let db = db_dir();
-    if let Err(e) = fs::create_dir_all(&db) {
-        die(&format!("создать базу {}: {e}", db.display()));
-    }
+    fs::create_dir_all(&db).map_err(|e| format!("создать базу {}: {e}", db.display()))?;
 
     let mut merged: Vec<PkgInfo> = Vec::new();
     let mut order: Vec<String> = Vec::new();
@@ -907,7 +915,7 @@ fn cmd_sync() {
     }
 
     if ok_repos == 0 {
-        die("sync: не удалось получить ни один INDEX");
+        return Err("sync: не удалось получить ни один INDEX".to_string());
     }
 
     let mut out = String::new();
@@ -917,15 +925,20 @@ fn cmd_sync() {
         }
     }
     let path = db.join("INDEX");
-    if let Err(e) = fs::write(&path, out) {
-        die(&format!("записать {}: {e}", path.display()));
-    }
+    fs::write(&path, out).map_err(|e| format!("записать {}: {e}", path.display()))?;
     println!(
         "synced: {} package(s) from {} repo(s) -> {}",
         merged.len(),
         ok_repos,
         path.display()
     );
+    Ok(())
+}
+
+fn cmd_sync() {
+    if let Err(e) = sync_indexes() {
+        die(&e);
+    }
 }
 
 struct Resolver<'a> {
@@ -949,20 +962,26 @@ impl<'a> Resolver<'a> {
             );
             return Ok(());
         }
+        validate_pkg_name(name)
+            .map_err(|e| format!("недопустимое имя пакета в INDEX: {e}"))?;
         let entry = self
             .index
             .iter()
             .find(|p| p.name == name)
             .cloned()
             .ok_or_else(|| format!("пакет '{name}' не найден в INDEX (нужен kppm sync?)"))?;
-        if entry.url.is_empty() {
-            return Err(format!("у пакета '{name}' нет url в INDEX"));
-        }
-        // Уже установлен и не устарел — пропускаем (иначе будет апгрейд).
-        if is_package_current(name, &entry.version) {
+
+        let current = is_package_current(name, &entry.version);
+        let deps_missing = entry.deps.iter().any(|d| !is_installed(d));
+        // Уже установлен, версия актуальна и все зависимости на месте —
+        // пропускаем. Если какой-то зависимости нет, всё равно разрешаем её.
+        if current && !deps_missing {
             println!("already installed: {name}");
             self.done.push(name.to_string());
             return Ok(());
+        }
+        if current && entry.url.is_empty() {
+            return Err(format!("у пакета '{name}' нет url в INDEX"));
         }
 
         self.stack.push(name.to_string());
@@ -972,7 +991,11 @@ impl<'a> Resolver<'a> {
         self.stack.pop();
 
         self.done.push(name.to_string());
-        self.order.push(entry);
+        if current {
+            println!("already installed: {name}");
+        } else {
+            self.order.push(entry);
+        }
         Ok(())
     }
 }
@@ -992,6 +1015,10 @@ fn fetch_verify_install(
         if entry.url.is_empty() {
             let _ = fs::remove_dir_all(&tmp);
             return Err(format!("у пакета '{}' нет url в INDEX", entry.name));
+        }
+        if let Err(e) = validate_pkg_name(&entry.name) {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(format!("недопустимое имя пакета в INDEX '{}': {e}", entry.name));
         }
         if entry.sha256.is_empty() && !allow_unverified {
             let _ = fs::remove_dir_all(&tmp);
@@ -1036,14 +1063,13 @@ fn fetch_verify_install(
 }
 
 fn cmd_get(name: &str, force: bool, allow_unverified: bool) {
-    let index_path = db_dir().join("INDEX");
-    let text = fs::read_to_string(&index_path).unwrap_or_else(|_| {
-        die(&format!(
-            "нет {}; выполните 'kppm sync'",
-            index_path.display()
-        ))
-    });
-    let index = parse_index(&text);
+    if let Err(e) = validate_pkg_name(name) {
+        die(&e);
+    }
+    let index = match load_index() {
+        Ok(index) => index,
+        Err(e) => die(&e),
+    };
 
     let mut resolver = Resolver {
         index: &index,
@@ -1067,15 +1093,12 @@ fn cmd_get(name: &str, force: bool, allow_unverified: bool) {
 }
 
 // Апгрейд устаревших пакетов: без имён — все установленные, с именами — только их.
+// Новые зависимости обновляемых пакетов доустанавливаются через Resolver.
 fn cmd_upgrade(names: &[String], allow_unverified: bool) {
-    let index_path = db_dir().join("INDEX");
-    let text = fs::read_to_string(&index_path).unwrap_or_else(|_| {
-        die(&format!(
-            "нет {}; выполните 'kppm sync'",
-            index_path.display()
-        ))
-    });
-    let index = parse_index(&text);
+    let index = match load_index() {
+        Ok(index) => index,
+        Err(e) => die(&e),
+    };
 
     let installed = if names.is_empty() {
         list_installed_names()
@@ -1083,8 +1106,17 @@ fn cmd_upgrade(names: &[String], allow_unverified: bool) {
         names.to_vec()
     };
 
-    let mut targets: Vec<PkgInfo> = Vec::new();
+    let mut resolver = Resolver {
+        index: &index,
+        done: Vec::new(),
+        stack: Vec::new(),
+        order: Vec::new(),
+    };
+    let mut upgrade_count = 0usize;
     for iname in &installed {
+        if let Err(e) = validate_pkg_name(iname) {
+            die(&e);
+        }
         if !is_installed(iname) {
             continue;
         }
@@ -1096,19 +1128,26 @@ fn cmd_upgrade(names: &[String], allow_unverified: bool) {
                     get_installed_version(iname).unwrap_or_default(),
                     entry.version
                 );
-                targets.push(entry.clone());
+                upgrade_count += 1;
+                if let Err(e) = resolver.resolve(iname) {
+                    die(&e);
+                }
             }
         }
     }
 
-    if targets.is_empty() {
+    if upgrade_count == 0 {
         println!("nothing to upgrade");
         return;
     }
-    if let Err(e) = fetch_verify_install(&targets, false, allow_unverified) {
+    if resolver.order.is_empty() {
+        println!("nothing to do");
+        return;
+    }
+    if let Err(e) = fetch_verify_install(&resolver.order, false, allow_unverified) {
         die(&e);
     }
-    println!("upgraded: {} package(s)", targets.len());
+    println!("upgraded: {} package(s)", upgrade_count);
 }
 
 // ---------------------------------------------------------------------------
@@ -1141,7 +1180,17 @@ fn main() {
                 usage();
                 exit(2);
             }
-            cmd_install(Path::new(positional[0]), force);
+            let arg = positional[0];
+            let path = Path::new(arg);
+            if path.is_file() || arg.ends_with(".kpkg") {
+                cmd_install(path, force);
+            } else {
+                // motd/README обещают `kppm install <имя>`: ставим из репозитория.
+                if let Err(e) = validate_pkg_name(arg) {
+                    die(&format!("нет файла пакета '{arg}': {e}"));
+                }
+                cmd_get(arg, force, allow_unverified);
+            }
         }
         "remove" => {
             if positional.len() != 1 {
