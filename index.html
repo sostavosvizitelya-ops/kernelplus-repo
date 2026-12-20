@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KernelPlus a.27.2 — минималистичный классический Linux</title>
-  <meta name="description" content="KernelPlus — минималистичный классический Linux с BusyBox, статическим Rust-окружением, TUI-установщиком и собственным пакетным менеджером kppm. Текущая версия — a.27.2 (A-Alpha).">
-  <meta property="og:title" content="KernelPlus a.27.2">
+  <title>KernelPlus a.27.3 — минималистичный классический Linux</title>
+  <meta name="description" content="KernelPlus — минималистичный классический Linux с BusyBox, статическим Rust-окружением, TUI-установщиком и собственным пакетным менеджером kppm. Текущая версия — a.27.3 (A-Alpha).">
+  <meta property="og:title" content="KernelPlus a.27.3">
   <meta property="og:description" content="Минималистичный классический Linux: BusyBox 1.38, Linux 7.3.7, ext4/btrfs, kppm и TUI-установщик.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -43,7 +43,7 @@
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> <span data-i18n="hero.eyebrow">A-Alpha · релиз a.27.2</span></p>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> <span data-i18n="hero.eyebrow">A-Alpha · релиз a.27.3</span></p>
           <h1><span data-i18n="hero.h1a">Минималистичный</span><br><span class="grad" data-i18n="hero.h1b">классический Linux</span></h1>
           <p class="lead" data-i18n-html="hero.lead">
             KernelPlus — простая и предсказуемая система без лишних слоёв.
@@ -52,11 +52,11 @@
           </p>
 
           <div class="cta">
-            <a class="btn btn-primary" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.2/kernelplus-a.27.2-x86_64.iso" download>
+            <a class="btn btn-primary" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.3/kernelplus-a.27.3-x86_64.iso" download>
               <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                 <path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/>
               </svg>
-              <span data-i18n="cta.download">Скачать a.27.2</span>
+              <span data-i18n="cta.download">Скачать a.27.3</span>
               <span class="btn-meta" data-i18n="cta.downloadMeta">ISO · 90 МБ</span>
             </a>
             <a class="btn btn-ghost" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo" target="_blank" rel="noopener" data-i18n="cta.sources">
@@ -66,7 +66,7 @@
 
           <ul class="hero-facts">
             <li><strong>x86_64</strong>&nbsp;BIOS + UEFI</li>
-            <li><strong>SHA-256</strong>&nbsp;<a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.2/kernelplus-a.27.2-x86_64.iso.sha256" download data-i18n="facts.checksum">контрольная сумма</a></li>
+            <li><strong>SHA-256</strong>&nbsp;<a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.3/kernelplus-a.27.3-x86_64.iso.sha256" download data-i18n="facts.checksum">контрольная сумма</a></li>
             <li><strong data-i18n="facts.loginLabel">Вход</strong>&nbsp;root / root, user / user</li>
           </ul>
         </div>
@@ -84,8 +84,8 @@
 <span class="t-green">Password:</span>
 
 <span class="t-cyan">root@kernelplus</span>:<span class="t-blue">~</span># kfetch
-<span class="t-green">KernelPlus</span> a.27.2 <span class="t-dim">(A-Alpha)</span>
-<span class="t-dim">OS:</span>      KernelPlus a.27.2
+<span class="t-green">KernelPlus</span> a.27.3 <span class="t-dim">(A-Alpha)</span>
+<span class="t-dim">OS:</span>      KernelPlus a.27.3
 <span class="t-dim">Kernel:</span>  Linux 7.3.7 x86_64
 <span class="t-dim">Shell:</span>   BusyBox ash 1.38
 <span class="t-dim">FS:</span>      ext4 / btrfs
@@ -164,9 +164,9 @@
           <div class="step">
             <span class="step-num">01</span>
             <h3 data-i18n="step1.title">Скачайте образ</h3>
-            <p data-i18n-html="step1.text">Получите <code>kernelplus-a.27.2-x86_64.iso</code> и при желании сверьте контрольную сумму:</p>
+            <p data-i18n-html="step1.text">Получите <code>kernelplus-a.27.3-x86_64.iso</code> и при желании сверьте контрольную сумму:</p>
             <div class="code">
-              <pre><code>sha256sum -c kernelplus-a.27.2-x86_64.iso.sha256</code></pre>
+              <pre><code>sha256sum -c kernelplus-a.27.3-x86_64.iso.sha256</code></pre>
               <button class="copy" type="button" aria-label="Скопировать команду" data-i18n-aria="copy.aria" data-i18n="copy.label">Копировать</button>
             </div>
           </div>
@@ -175,11 +175,11 @@
             <span class="step-num">02</span>
             <h3 data-i18n="step2.title">Запишите на USB или запустите в QEMU</h3>
             <div class="code">
-              <pre><code>sudo dd if=kernelplus-a.27.2-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
+              <pre><code>sudo dd if=kernelplus-a.27.3-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync</code></pre>
               <button class="copy" type="button" aria-label="Скопировать команду" data-i18n-aria="copy.aria" data-i18n="copy.label">Копировать</button>
             </div>
             <div class="code">
-              <pre><code>qemu-system-x86_64 -machine pc -m 1G -cdrom kernelplus-a.27.2-x86_64.iso</code></pre>
+              <pre><code>qemu-system-x86_64 -machine pc -m 1G -cdrom kernelplus-a.27.3-x86_64.iso</code></pre>
               <button class="copy" type="button" aria-label="Скопировать команду" data-i18n-aria="copy.aria" data-i18n="copy.label">Копировать</button>
             </div>
           </div>
@@ -234,18 +234,18 @@ kppm list                # список установленных пакето�
       <div class="wrap download-inner">
         <div>
           <p class="kicker" data-i18n="dl.kicker">Загрузка</p>
-          <h2>KernelPlus a.27.2</h2>
+          <h2>KernelPlus a.27.3</h2>
           <p class="section-sub" data-i18n="dl.sub">A-Alpha · ядро Linux 7.3.7 · x86_64 · BIOS + UEFI · ISO ≈ 90 МБ</p>
         </div>
         <div class="download-actions">
-          <a class="btn btn-primary" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.2/kernelplus-a.27.2-x86_64.iso" download>
+          <a class="btn btn-primary" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/a.27.3/kernelplus-a.27.3-x86_64.iso" download>
             <svg class="btn-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <path fill="currentColor" d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/>
             </svg>
             <span data-i18n="dl.button">Скачать ISO</span>
             <span class="btn-meta" data-i18n="cta.downloadMeta">ISO · 90 МБ</span>
           </a>
-          <a class="btn btn-ghost" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/tag/a.27.2" target="_blank" rel="noopener" data-i18n="dl.notes">
+          <a class="btn btn-ghost" href="https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/tag/a.27.3" target="_blank" rel="noopener" data-i18n="dl.notes">
             Заметки о релизе ↗
           </a>
         </div>
@@ -260,8 +260,8 @@ kppm list                # список установленных пакето�
         <span class="brand-name">KernelPlus</span>
       </div>
       <p class="footer-meta" data-i18n-html="footer.meta">
-        Версия <strong>a.27.2</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha,
-        <code>27</code> — год, <code>2</code> — номер релиза в году.
+        Версия <strong>a.27.3</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha,
+        <code>27</code> — год, <code>3</code> — номер релиза в году.
       </p>
       <div class="footer-links">
         <a href="https://github.com/sostavosvizitelya-ops/kernelplus-repo" target="_blank" rel="noopener">GitHub</a>

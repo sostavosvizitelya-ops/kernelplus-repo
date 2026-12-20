@@ -3,8 +3,8 @@
 
   var I18N = {
     ru: {
-      "title": "KernelPlus a.27.2 — минималистичный классический Linux",
-      "description": "KernelPlus — минималистичный классический Linux с BusyBox, статическим Rust-окружением, TUI-установщиком и собственным пакетным менеджером kppm. Текущая версия — a.27.2 (A-Alpha).",
+      "title": "KernelPlus a.27.3 — минималистичный классический Linux",
+      "description": "KernelPlus — минималистичный классический Linux с BusyBox, статическим Rust-окружением, TUI-установщиком и собственным пакетным менеджером kppm. Текущая версия — a.27.3 (A-Alpha).",
       "skip": "Перейти к содержимому",
       "aria.nav": "Основная навигация",
       "nav.menuOpen": "Открыть меню",
@@ -12,16 +12,16 @@
       "nav.features": "Возможности",
       "nav.install": "Установка",
       "nav.packages": "Пакеты",
-      "hero.eyebrow": "A-Alpha · релиз a.27.2",
+      "hero.eyebrow": "A-Alpha · релиз a.27.3",
       "hero.h1a": "Минималистичный",
       "hero.h1b": "классический Linux",
       "hero.lead": "KernelPlus — простая и предсказуемая система без лишних слоёв. Ядро Linux 7.3.7, статический BusyBox 1.38, TUI-установщик на Rust и собственный пакетный менеджер <code>kppm</code>.",
-      "cta.download": "Скачать a.27.2",
+      "cta.download": "Скачать a.27.3",
       "cta.downloadMeta": "ISO · 90 МБ",
       "cta.sources": "Исходники и пакеты ↗",
       "facts.checksum": "контрольная сумма",
       "facts.loginLabel": "Вход",
-      "terminal.body": "<span class=\"t-dim\">KernelPlus (/dev/tty1) — Kernel 7.3.7</span>\n<span class=\"t-dim\">---------------------------------------------</span>\n<span class=\"t-dim\"> Вход по умолчанию: root / root или user / user</span>\n\n<span class=\"t-green\">kernelplus login:</span> root\n<span class=\"t-green\">Password:</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kfetch\n<span class=\"t-green\">KernelPlus</span> a.27.2 <span class=\"t-dim\">(A-Alpha)</span>\n<span class=\"t-dim\">OS:</span>      KernelPlus a.27.2\n<span class=\"t-dim\">Kernel:</span>  Linux 7.3.7 x86_64\n<span class=\"t-dim\">Shell:</span>   BusyBox ash 1.38\n<span class=\"t-dim\">FS:</span>      ext4 / btrfs\n<span class=\"t-dim\">Pkg:</span>     kppm 1.3.0\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kppm sync &amp;&amp; kppm get mc\n<span class=\"t-dim\">Синхронизация INDEX…</span>\n<span class=\"t-green\">Установлено 3 пакета: mc, musl, ncurses-libs</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># <span class=\"cursor\">█</span>",
+      "terminal.body": "<span class=\"t-dim\">KernelPlus (/dev/tty1) — Kernel 7.3.7</span>\n<span class=\"t-dim\">---------------------------------------------</span>\n<span class=\"t-dim\"> Вход по умолчанию: root / root или user / user</span>\n\n<span class=\"t-green\">kernelplus login:</span> root\n<span class=\"t-green\">Password:</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kfetch\n<span class=\"t-green\">KernelPlus</span> a.27.3 <span class=\"t-dim\">(A-Alpha)</span>\n<span class=\"t-dim\">OS:</span>      KernelPlus a.27.3\n<span class=\"t-dim\">Kernel:</span>  Linux 7.3.7 x86_64\n<span class=\"t-dim\">Shell:</span>   BusyBox ash 1.38\n<span class=\"t-dim\">FS:</span>      ext4 / btrfs\n<span class=\"t-dim\">Pkg:</span>     kppm 1.3.0\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kppm sync &amp;&amp; kppm get mc\n<span class=\"t-dim\">Синхронизация INDEX…</span>\n<span class=\"t-green\">Установлено 3 пакета: mc, musl, ncurses-libs</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># <span class=\"cursor\">█</span>",
       "strip.kernel": "ядро Linux",
       "strip.busybox": "BusyBox, без PAM",
       "strip.kppm": "kppm · 400+ пакетов",
@@ -45,7 +45,7 @@
       "install.h2": "Запуск и установка",
       "install.sub": "Образ гибридный: загружается и на BIOS, и на UEFI. В Live-режиме доступен весь набор утилит и установщик <code>kplus-install</code>.",
       "step1.title": "Скачайте образ",
-      "step1.text": "Получите <code>kernelplus-a.27.2-x86_64.iso</code> и при желании сверьте контрольную сумму:",
+      "step1.text": "Получите <code>kernelplus-a.27.3-x86_64.iso</code> и при желании сверьте контрольную сумму:",
       "step2.title": "Запишите на USB или запустите в QEMU",
       "step3.title": "Войдите и установите систему",
       "step3.text": "В Live-режиме войдите как <code>root / root</code> или <code>user / user</code> и запустите установщик. Он создаст раздел, скопирует систему и настроит extlinux.",
@@ -63,7 +63,7 @@
       "dl.sub": "A-Alpha · ядро Linux 7.3.7 · x86_64 · BIOS + UEFI · ISO ≈ 90 МБ",
       "dl.button": "Скачать ISO",
       "dl.notes": "Заметки о релизе ↗",
-      "footer.meta": "Версия <strong>a.27.2</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha, <code>27</code> — год, <code>2</code> — номер релиза в году.",
+      "footer.meta": "Версия <strong>a.27.3</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha, <code>27</code> — год, <code>2</code> — номер релиза в году.",
       "footer.releases": "Релизы",
       "footer.top": "Наверх ↑",
       "copy.aria": "Скопировать команду",
@@ -74,8 +74,8 @@
       "copy.error": "Ошибка"
     },
     en: {
-      "title": "KernelPlus a.27.2 — a minimalist classic Linux",
-      "description": "KernelPlus is a minimalist classic Linux with BusyBox, a static Rust userland, a TUI installer and its own package manager kppm. Current version — a.27.2 (A-Alpha).",
+      "title": "KernelPlus a.27.3 — a minimalist classic Linux",
+      "description": "KernelPlus is a minimalist classic Linux with BusyBox, a static Rust userland, a TUI installer and its own package manager kppm. Current version — a.27.3 (A-Alpha).",
       "skip": "Skip to content",
       "aria.nav": "Main navigation",
       "nav.menuOpen": "Open menu",
@@ -83,16 +83,16 @@
       "nav.features": "Features",
       "nav.install": "Install",
       "nav.packages": "Packages",
-      "hero.eyebrow": "A-Alpha · release a.27.2",
+      "hero.eyebrow": "A-Alpha · release a.27.3",
       "hero.h1a": "A minimalist",
       "hero.h1b": "classic Linux",
       "hero.lead": "KernelPlus is a simple, predictable system with no extra layers. Linux kernel 7.3.7, static BusyBox 1.38, a Rust TUI installer and its own package manager <code>kppm</code>.",
-      "cta.download": "Download a.27.2",
+      "cta.download": "Download a.27.3",
       "cta.downloadMeta": "ISO · 90 MB",
       "cta.sources": "Sources & packages ↗",
       "facts.checksum": "checksum",
       "facts.loginLabel": "Login",
-      "terminal.body": "<span class=\"t-dim\">KernelPlus (/dev/tty1) — Kernel 7.3.7</span>\n<span class=\"t-dim\">---------------------------------------------</span>\n<span class=\"t-dim\"> Default login: root / root or user / user</span>\n\n<span class=\"t-green\">kernelplus login:</span> root\n<span class=\"t-green\">Password:</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kfetch\n<span class=\"t-green\">KernelPlus</span> a.27.2 <span class=\"t-dim\">(A-Alpha)</span>\n<span class=\"t-dim\">OS:</span>      KernelPlus a.27.2\n<span class=\"t-dim\">Kernel:</span>  Linux 7.3.7 x86_64\n<span class=\"t-dim\">Shell:</span>   BusyBox ash 1.38\n<span class=\"t-dim\">FS:</span>      ext4 / btrfs\n<span class=\"t-dim\">Pkg:</span>     kppm 1.3.0\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kppm sync &amp;&amp; kppm get mc\n<span class=\"t-dim\">Syncing INDEX…</span>\n<span class=\"t-green\">Installed 3 packages: mc, musl, ncurses-libs</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># <span class=\"cursor\">█</span>",
+      "terminal.body": "<span class=\"t-dim\">KernelPlus (/dev/tty1) — Kernel 7.3.7</span>\n<span class=\"t-dim\">---------------------------------------------</span>\n<span class=\"t-dim\"> Default login: root / root or user / user</span>\n\n<span class=\"t-green\">kernelplus login:</span> root\n<span class=\"t-green\">Password:</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kfetch\n<span class=\"t-green\">KernelPlus</span> a.27.3 <span class=\"t-dim\">(A-Alpha)</span>\n<span class=\"t-dim\">OS:</span>      KernelPlus a.27.3\n<span class=\"t-dim\">Kernel:</span>  Linux 7.3.7 x86_64\n<span class=\"t-dim\">Shell:</span>   BusyBox ash 1.38\n<span class=\"t-dim\">FS:</span>      ext4 / btrfs\n<span class=\"t-dim\">Pkg:</span>     kppm 1.3.0\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># kppm sync &amp;&amp; kppm get mc\n<span class=\"t-dim\">Syncing INDEX…</span>\n<span class=\"t-green\">Installed 3 packages: mc, musl, ncurses-libs</span>\n\n<span class=\"t-cyan\">root@kernelplus</span>:<span class=\"t-blue\">~</span># <span class=\"cursor\">█</span>",
       "strip.kernel": "Linux kernel",
       "strip.busybox": "BusyBox, no PAM",
       "strip.kppm": "kppm · 400+ packages",
@@ -116,7 +116,7 @@
       "install.h2": "Run and install",
       "install.sub": "The image is hybrid: it boots on both BIOS and UEFI. In Live mode you get the full set of tools and the <code>kplus-install</code> installer.",
       "step1.title": "Download the image",
-      "step1.text": "Get <code>kernelplus-a.27.2-x86_64.iso</code> and optionally verify the checksum:",
+      "step1.text": "Get <code>kernelplus-a.27.3-x86_64.iso</code> and optionally verify the checksum:",
       "step2.title": "Write to USB or run in QEMU",
       "step3.title": "Log in and install the system",
       "step3.text": "In Live mode log in as <code>root / root</code> or <code>user / user</code> and launch the installer. It creates a partition, copies the system and sets up extlinux.",
@@ -134,7 +134,7 @@
       "dl.sub": "A-Alpha · Linux kernel 7.3.7 · x86_64 · BIOS + UEFI · ISO ≈ 90 MB",
       "dl.button": "Download ISO",
       "dl.notes": "Release notes ↗",
-      "footer.meta": "Version <strong>a.27.2</strong> (A-Alpha) · version scheme: <code>a</code> — Alpha, <code>27</code> — year, <code>2</code> — release number of the year.",
+      "footer.meta": "Version <strong>a.27.3</strong> (A-Alpha) · version scheme: <code>a</code> — Alpha, <code>27</code> — year, <code>3</code> — release number of the year.",
       "footer.releases": "Releases",
       "footer.top": "Back to top ↑",
       "copy.aria": "Copy command",
@@ -163,7 +163,7 @@
     var desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute("content", t("description"));
     var ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) ogTitle.setAttribute("content", "KernelPlus a.27.2");
+    if (ogTitle) ogTitle.setAttribute("content", "KernelPlus a.27.3");
     var ogDesc = document.querySelector('meta[property="og:description"]');
     if (ogDesc) ogDesc.setAttribute("content", t("description"));
 
