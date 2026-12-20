@@ -63,7 +63,7 @@
       "dl.sub": "A-Alpha · ядро Linux 7.3.7 · x86_64 · BIOS + UEFI · ISO ≈ 90 МБ",
       "dl.button": "Скачать ISO",
       "dl.notes": "Заметки о релизе ↗",
-      "footer.meta": "Версия <strong>a.27.3</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha, <code>27</code> — год, <code>2</code> — номер релиза в году.",
+      "footer.meta": "Версия <strong>a.27.3</strong> (A-Alpha) · схема версий: <code>a</code> — Alpha, <code>27</code> — год, <code>3</code> — номер релиза в году.",
       "footer.releases": "Релизы",
       "footer.top": "Наверх ↑",
       "copy.aria": "Скопировать команду",
