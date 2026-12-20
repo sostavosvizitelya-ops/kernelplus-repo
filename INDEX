@@ -56,7 +56,7 @@ name=bash
 version=5.3
 desc=GNU Bourne-Again Shell (static musl build)
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/bash-5.3.kpkg
-sha256=b841b337ed354793d689f0f981efe1567a47c461995b4a7eb95228bea4c81f67
+sha256=42b6de6a1ecd2b36c59a45cfb59d6f25668fdd21b1307eacd55c1cba31f3af4f
 ---
 name=bash-binsh
 version=5.3.9-r2
@@ -1713,13 +1713,13 @@ name=linux-firmware-gpu
 version=rolling
 desc=GPU firmware for amdgpu/i915/radeon from linux-firmware
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/linux-firmware-gpu-rolling.kpkg
-sha256=59ad80a8b57b7ec59f009f9f81e3d024b1a3c0800dea6c401e2d5bb832507bef
+sha256=ddaa71ed5e03e5bb134cf87463969a2f633963a7fb427bc2751f3d46ae9a7213
 ---
 name=linux-firmware-net
 version=rolling
 desc=Wi-Fi and Ethernet firmware from linux-firmware
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/linux-firmware-net-rolling.kpkg
-sha256=69ae9554303bfb61df92076c8ea291039c59a2f5fd7ab974f00d2a273a89a6c1
+sha256=5b80b6e8de7f4c7f80a70b85d75d5d6532e8e6af8bdab64c1714e60287eae971
 ---
 name=linux-pam
 version=1.7.3-r0
@@ -1858,13 +1858,13 @@ name=microcode-amd
 version=rolling
 desc=Official AMD microcode (linux-firmware/amd-ucode)
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/microcode-amd-rolling.kpkg
-sha256=b77ac75816bbc1bdbd445370f2687e2f2b8b8eccf1f8b61be84b1fb221b6dc78
+sha256=ebe44066ae57e18e66bc28803346c8cf97c84242ec811962d0d11ea1d7299471
 ---
 name=microcode-intel
 version=rolling
 desc=Official Intel microcode (intel-ucode)
 url=https://github.com/sostavosvizitelya-ops/kernelplus-repo/releases/download/packages/microcode-intel-rolling.kpkg
-sha256=1eb87ce539bed064a8bdb6a43b1578b84a8111d8aa633d2706d96471351faf22
+sha256=b1f1eabbffc6aae765c35767fde2b6d56e16031902fa5dfb8b2e8a04d45dc9be
 ---
 name=mkfontscale
 version=1.2.4-r0
