@@ -57,7 +57,8 @@ jobs:
                 python3 gcc make strace lsof psmisc \
                 xinit xterm i3wm sway wayland wlroots0.20 \
                 mousepad ristretto xfce4-screenshooter \
-                btrfs-progs e2fsprogs iw iwd usbutils pciutils
+                btrfs-progs e2fsprogs iw iwd usbutils pciutils \
+                cfdisk dosfstools exfatprogs
 
               echo "== local repository"
               python3 scripts/mkindex.py out \
@@ -71,10 +72,15 @@ jobs:
               KPPM_ROOT=/tmp/test-os ./kppm sync
               KPPM_ROOT=/tmp/test-os ./kppm get mc
               KPPM_ROOT=/tmp/test-os ./kppm get jq
+              KPPM_ROOT=/tmp/test-os ./kppm get cfdisk
+              KPPM_ROOT=/tmp/test-os ./kppm get iwd
               KPPM_ROOT=/tmp/test-os ./kppm list
               test -x /tmp/test-os/usr/bin/mc || test -x /tmp/test-os/bin/mc
               test -x /tmp/test-os/usr/bin/jq
-              echo "== installed mc and jq with dependencies: OK"
+              test -x /tmp/test-os/sbin/cfdisk || test -x /tmp/test-os/usr/sbin/cfdisk
+              test -x /tmp/test-os/usr/bin/iwctl
+              test -x /tmp/test-os/usr/libexec/iwd
+              echo "== installed mc, jq, cfdisk and iwd with dependencies: OK"
               kill $HTTPD
             '
           sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
